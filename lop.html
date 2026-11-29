@@ -1,1 +1,4060 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOHA - Lớp học Online THCS (Lịch sử)</title>
+    <link rel="icon" type="image/svg+xml" href="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --primary-light: #fbbf24;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --teal: #14b8a6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.12);
+            --glass: rgba(255,255,255,0.78);
+            --glass-border: rgba(255,255,255,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 45%, #334155 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            overflow-x: hidden;
+        }
+        /* Floating orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.32;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 460px; height: 460px; background: #f59e0b; top: -160px; left: -120px; }
+        .orb-2 { width: 400px; height: 400px; background: #3b82f6; bottom: -120px; right: -100px; }
+        .orb-3 { width: 280px; height: 280px; background: #8b5cf6; top: 42%; left: 58%; }
+        #app {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .home-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 11px 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 22px rgba(245,158,11,0.35);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-family: inherit;
+        }
+        .home-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(245,158,11,0.45);
+        }
+        .main-content { width: 100%; flex: 1; display: flex; }
+        #needLoginPage, #homePage {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 48px 20px 40px;
+            min-height: 100vh;
+        }
+        .home-container, .need-login-container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            padding: 36px 32px;
+            border: 1px solid var(--glass-border);
+            animation: fadeUp 0.7s ease-out both;
+        }
+        .logo-section { text-align: center; margin-bottom: 28px; }
+        .logo-section img {
+            width: 72px;
+            height: 72px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 10px 24px rgba(245,158,11,0.4));
+            animation: bounceSoft 3.2s ease-in-out infinite;
+        }
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .logo-section h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .logo-section p {
+            color: var(--gray-500);
+            margin-top: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .form-title {
+            color: var(--primary-dark);
+            margin-bottom: 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group { margin-bottom: 16px; position: relative; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.98rem;
+            transition: all 0.2s;
+            background: white;
+            font-family: inherit;
+            color: var(--gray-800);
+        }
+        textarea { min-height: 110px; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(245,158,11,0.15);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(245,158,11,0.35);
+        }
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 8px 22px rgba(59,130,246,0.35);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary-dark);
+        }
+        .btn-outline:hover {
+            background: rgba(245,158,11,0.08);
+            box-shadow: none;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            color: var(--gray-400);
+        }
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: var(--gray-200);
+        }
+        .divider-text {
+            padding: 0 14px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        /* ROOM PAGE */
+        #roomPage {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: transparent;
+        }
+        .room-header {
+            background: linear-gradient(135deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95));
+            color: white;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+            padding-left: 90px;
+            backdrop-filter: blur(12px);
+        }
+        .room-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .room-meta {
+            font-size: 0.85rem;
+            opacity: 0.95;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .room-id, .room-time {
+            background-color: rgba(255,255,255,0.2);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+        .time-critical {
+            animation: pulse 2s infinite;
+            background-color: rgba(239,68,68,0.4);
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .user-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+            border: 3px solid white;
+        }
+        .room-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+            overflow: hidden;
+            min-height: 0;
+        }
+        @media (max-width: 1100px) {
+            .room-content { grid-template-columns: 1fr; }
+        }
+        .participants-section, .content-section {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 190px);
+            min-height: 480px;
+            overflow: hidden;
+        }
+        .participants-title, .content-title {
+            color: var(--primary-dark);
+            margin-bottom: 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(245,158,11,0.15);
+            flex-shrink: 0;
+        }
+        .participants-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .participants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .participant-card {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+            transition: all 0.25s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        .participant-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+            border-color: var(--primary);
+        }
+        .participant-current {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        }
+        .participant-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin: 0 auto 12px;
+            box-shadow: 0 8px 24px rgba(245,158,11,0.3);
+            border: 4px solid white;
+            position: relative;
+            overflow: hidden;
+        }
+        .participant-avatar video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 14px;
+            background: #0f172a;
+            z-index: 2;
+            /* Quan trọng cho mobile: không fullscreen khi tap, playsinline bắt buộc */
+            -webkit-playsinline: true;
+            playsinline: true;
+            /* Ngăn fullscreen trên iOS */
+            max-width: 100%;
+            max-height: 100%;
+        }
+        .participant-avatar .avatar-letter {
+            z-index: 1;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        /* Ẩn chữ cái khi cam bật */
+        .participant-avatar.video-on .avatar-letter {
+            display: none !important;
+        }
+        .participant-avatar.speaking {
+            box-shadow: 0 0 0 5px rgba(16,185,129,0.6);
+            animation: speakingPulse 1.2s infinite;
+        }
+        @keyframes speakingPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(16,185,129,0); }
+            100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+        }
+        .mic-status, .cam-status {
+            position: absolute;
+            bottom: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: white;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+        .mic-status { right: 8px; background: #10b981; }
+        .mic-status.muted { background: #ef4444; }
+        .cam-status { left: 8px; background: #3b82f6; }
+        .cam-status.off { background: #94a3b8; }
+        .participant-name {
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        .participant-score {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .teacher-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 2px solid white;
+            z-index: 6;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        .role-badge.student { background: #3b82f6; color: white; }
+        .role-badge.teacher { background: #f59e0b; color: white; }
+        .role-badge.admin { background: #8b5cf6; color: white; }
+        .waiting-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(15,23,42,0.88), rgba(30,41,59,0.82));
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            flex-direction: column;
+            gap: 18px;
+            color: white;
+            font-size: 1.35rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .waiting-overlay i {
+            font-size: 3.5rem;
+            color: #fbbf24;
+            animation: pulse 1.5s infinite;
+        }
+        .content-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        .student-submissions-section {
+            margin-top: 16px;
+            border-top: 2px solid rgba(245,158,11,0.12);
+            padding-top: 14px;
+            flex-shrink: 0;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .submission-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        .submission-student {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .submission-answer {
+            font-size: 0.88rem;
+            color: var(--gray-600);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+        .submission-status {
+            font-size: 0.78rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 600;
+        }
+        .submission-correct { background: #d1fae5; color: #047857; }
+        .submission-incorrect { background: #fee2e2; color: #b91c1c; }
+        .submission-pending { background: #fef3c7; color: #b45309; }
+        .essay-question-container, .mcq-question-container {
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        .essay-question-text, .mcq-question-text {
+            font-size: 1.12rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--gray-800);
+            line-height: 1.55;
+            padding: 16px;
+            background: white;
+            border-radius: 14px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .mcq-question-text { border-left-color: var(--secondary); }
+        .essay-answer-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 14px;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .essay-answer-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(245,158,11,0.12);
+        }
+        .mcq-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .mcq-option {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        .mcq-option:hover {
+            border-color: var(--primary);
+            background: rgba(245,158,11,0.05);
+        }
+        .mcq-option.selected {
+            border-color: var(--secondary);
+            background: rgba(59,130,246,0.08);
+        }
+        .mcq-option input {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+        .mcq-option label {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+        .submit-answer-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.25s;
+            box-shadow: 0 4px 16px rgba(16,185,129,0.2);
+            font-family: inherit;
+        }
+        .submit-answer-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(16,185,129,0.3);
+        }
+        .submit-answer-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .answer-feedback {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.98rem;
+            display: none;
+            animation: fadeIn 0.35s ease;
+            border: 2px solid transparent;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-correct {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #047857;
+            border-color: #10b981;
+        }
+        .answer-incorrect {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #b91c1c;
+            border-color: #ef4444;
+        }
+        .content-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+        .content-control-btn {
+            padding: 11px 18px;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            font-family: inherit;
+            color: var(--gray-700);
+        }
+        .content-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .create-essay-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        .create-mcq-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+        .ai-generate-btn {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        .next-content-btn {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: white;
+        }
+        .content-type-tabs {
+            display: flex;
+            margin-bottom: 14px;
+            border-bottom: 2px solid rgba(245,158,11,0.12);
+        }
+        .content-type-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray-500);
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            border-radius: 10px 10px 0 0;
+        }
+        .content-type-tab:hover {
+            color: var(--primary-dark);
+            background: rgba(245,158,11,0.06);
+        }
+        .content-type-tab.active {
+            color: var(--primary-dark);
+            border-bottom-color: var(--primary);
+            background: rgba(245,158,11,0.1);
+        }
+        .current-content-info {
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: white;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+        .modal.active {
+            display: flex;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 88vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+            animation: modalContentIn 0.35s cubic-bezier(0.16,1,0.3,1);
+        }
+        @keyframes modalContentIn {
+            from { opacity: 0; transform: scale(0.94) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #fef3c7;
+        }
+        .modal-header h3 {
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .modal-body { padding: 6px 0; }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gray-200);
+        }
+        .modal-btn {
+            padding: 11px 20px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.92rem;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+        .modal-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(245,158,11,0.3);
+        }
+        .modal-btn.secondary-btn {
+            background: linear-gradient(135deg, #64748b, #475569);
+        }
+        .close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            cursor: pointer;
+            color: var(--gray-500);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 20px;
+        }
+        .close:hover {
+            background: var(--gray-200);
+            color: var(--gray-900);
+            transform: rotate(90deg);
+        }
+        .room-controls {
+            padding: 16px 24px;
+            background: linear-gradient(135deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            margin-top: auto;
+            box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 12px;
+            backdrop-filter: blur(12px);
+        }
+        .bank-controls {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .bank-btn {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        }
+        .bank-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+        }
+        .bank-btn.secondary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        .participant-count {
+            color: white;
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-room {
+            padding: 11px 22px;
+            background: white;
+            color: var(--primary-dark);
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            font-family: inherit;
+        }
+        .btn-room:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+        }
+        .start-exam-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 1.05rem;
+            padding: 13px 26px;
+        }
+        .start-exam-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: scale(1.02);
+        }
+        .btn-exit {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            color: white;
+        }
+        /* WEBRTC MIC + CAM BUTTON */
+        .mic-btn, .cam-btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            font-family: inherit;
+        }
+        .mic-btn.unmuted {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        .mic-btn.muted {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        .cam-btn.on {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+        .cam-btn.off {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+            color: white;
+        }
+        .mic-btn:hover, .cam-btn:hover { transform: translateY(-2px); }
+        .mic-btn:disabled, .cam-btn:disabled {
+            background: #94a3b8 !important;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .voice-status {
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0,0,0,0.18);
+            padding: 7px 14px;
+            border-radius: 20px;
+        }
+        .voice-status.connected { background: rgba(16,185,129,0.35); }
+        .voice-status.disconnected { background: rgba(239,68,68,0.35); }
+        .hidden { display: none !important; }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.75s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 15px 22px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+            max-width: 380px;
+            font-size: 0.95rem;
+        }
+        .notification.show { transform: translateX(0); }
+        .notification.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .notification.info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .notification.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .notification.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .option-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 9px;
+            align-items: center;
+        }
+        .option-input-group input[type="checkbox"] { width: 18px; height: 18px; }
+        .option-input-group input[type="text"] { flex: 1; }
+        .add-option-btn, .remove-option-btn {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: inherit;
+        }
+        .add-option-btn { background: #10b981; color: white; }
+        .remove-option-btn { background: #ef4444; color: white; }
+        .bank-item {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 5px solid var(--primary);
+            transition: all 0.25s;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .bank-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+        .bank-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bank-item-name {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1.05rem;
+        }
+        .bank-item-meta {
+            font-size: 0.78rem;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+        .bank-item-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .bank-item-actions button {
+            padding: 6px 11px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: inherit;
+        }
+        .bank-add-btn { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .bank-edit-btn { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .bank-delete-btn { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        .bank-view-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .bank-item-preview {
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            margin-top: 6px;
+            padding-top: 8px;
+            border-top: 1px solid var(--gray-100);
+        }
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.04); border-radius: 7px; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            border-radius: 7px;
+        }
+        .selected-bank-info {
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary);
+        }
+        .remove-bank-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+        }
+        .difficulty-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+        .diff-easy { background: #d1fae5; color: #047857; }
+        .diff-medium { background: #fef3c7; color: #b45309; }
+        .diff-hard { background: #fee2e2; color: #b91c1c; }
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.85);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 18px;
+        }
+        #loading-overlay.show {
+            display: flex;
+        }
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 4px solid rgba(251,191,36,0.25);
+            border-radius: 50%;
+            border-top-color: #fbbf24;
+            animation: spin 0.75s linear infinite;
+        }
+        #loading-text {
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+        /* AI Review Modal */
+        .ai-review-item {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border-left: 5px solid #8b5cf6;
+            position: relative;
+        }
+        .ai-review-item .ai-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+        .ai-review-item textarea, .ai-review-item input[type="text"] {
+            width: 100%;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+        }
+        .ai-option-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .ai-option-row input[type="text"] { flex: 1; }
+        .ai-option-row input[type="checkbox"] { width: 18px; height: 18px; }
+        .remove-ai-item-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 5px 11px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+        }
+        .need-login-message {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .need-login-message i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+        .need-login-message h2 {
+            color: var(--gray-800);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .need-login-message p {
+            color: var(--gray-500);
+            margin-bottom: 22px;
+            line-height: 1.55;
+            font-size: 0.95rem;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .room-content { padding: 14px; gap: 14px; }
+            .room-header {
+                padding: 14px 16px;
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+                padding-left: 80px;
+            }
+            .room-title { font-size: 1.2rem; }
+            .participants-section, .content-section {
+                padding: 16px;
+                min-height: auto;
+                height: auto;
+            }
+            .participants-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            .participant-avatar {
+                width: 140px;
+                height: 140px;
+                font-size: 2.4rem;
+            }
+            .room-controls, .bank-controls {
+                padding: 14px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .btn-room, .bank-btn, .mic-btn, .cam-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .home-container, .need-login-container {
+                padding: 28px 22px;
+                margin: 12px;
+            }
+            .home-button {
+                top: 14px;
+                left: 14px;
+                padding: 9px 16px;
+                font-size: 0.85rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .room-header { padding-left: 70px; }
+            .participants-grid { grid-template-columns: 1fr; }
+            .participant-avatar {
+                width: 160px;
+                height: 160px;
+            }
+            .modal-content {
+                padding: 22px;
+                margin: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
 
+    <div id="app">
+        <a href="https://hmtuan002.github.io/cosu/main" class="home-button" id="homeButton">
+            <i class="fas fa-home"></i> Trang chính
+        </a>
+
+        <!-- ========== NEED LOGIN PAGE ========== -->
+        <div id="needLoginPage" class="hidden">
+            <div class="need-login-container">
+                <div class="logo-section">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" alt="LOHA">
+                    <h1>LOHA</h1>
+                    <p>Lớp học Online THCS – Lịch sử</p>
+                </div>
+                <div class="need-login-message">
+                    <i class="fas fa-lock"></i>
+                    <h2>Bạn cần đăng nhập</h2>
+                    <p>Vui lòng đăng nhập hoặc đăng ký tài khoản tại <strong>Trang chính</strong> để sử dụng Lớp học. Tài khoản dùng chung cho toàn bộ ứng dụng LOHA.</p>
+                    <a href="https://hmtuan002.github.io/cosu/main" class="btn" style="text-decoration:none;">
+                        <i class="fas fa-sign-in-alt"></i> Đến trang chính để đăng nhập
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== HOME PAGE ========== -->
+        <div id="homePage" class="hidden">
+            <div class="home-container">
+                <div class="logo-section">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" alt="LOHA">
+                    <h1>LOHA</h1>
+                    <p id="welcomeText">Xin chào!</p>
+                </div>
+
+                <div id="teacherHomeSection" class="hidden">
+                    <h2 class="form-title"><i class="fas fa-plus-circle"></i> Tạo phòng học mới</h2>
+                    <div class="form-group">
+                        <label>Tên phòng học</label>
+                        <input type="text" id="roomName" placeholder="Ví dụ: Lịch sử 8 - Bài Cách mạng tháng Tám">
+                    </div>
+                    <div class="form-group">
+                        <label>Môn học</label>
+                        <select id="roomSubject">
+                            <option value="su">Lịch sử</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Khối</label>
+                        <select id="roomGrade">
+                            <option value="6">Lớp 6</option>
+                            <option value="7">Lớp 7</option>
+                            <option value="8">Lớp 8</option>
+                            <option value="9">Lớp 9</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Thời gian phòng (phút)</label>
+                        <select id="roomDuration">
+                            <option value="30">30 phút</option>
+                            <option value="45" selected>45 phút</option>
+                            <option value="60">60 phút</option>
+                            <option value="90">90 phút</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" class="bank-btn secondary" id="selectBankForRoomBtn" style="width:100%;">
+                            <i class="fas fa-folder-open"></i> Chọn đề từ ngân hàng (tùy chọn)
+                        </button>
+                        <div id="selectedBankDisplay" style="display:none;" class="selected-bank-info">
+                            <span><i class="fas fa-check-circle" style="color:#10b981;"></i> <strong>Đề đã chọn:</strong> <span id="selectedBankName"></span></span>
+                            <button type="button" id="clearSelectedBankBtn" class="remove-bank-btn">Bỏ chọn</button>
+                        </div>
+                    </div>
+                    <button class="btn" id="createRoomBtn"><i class="fas fa-video"></i> Tạo phòng học</button>
+                    <div class="form-group" style="margin-top:16px;">
+                        <button class="bank-btn" id="homeManageBankBtn" style="width:100%; background:linear-gradient(135deg,#3b82f6,#2563eb);">
+                            <i class="fas fa-database"></i> Quản lý ngân hàng đề
+                        </button>
+                    </div>
+                </div>
+
+                <div class="divider"><span class="divider-text">hoặc</span></div>
+                <h2 class="form-title"><i class="fas fa-sign-in-alt"></i> Tham gia phòng học</h2>
+                <div class="form-group">
+                    <label>Mã phòng học</label>
+                    <input type="text" id="roomId" placeholder="Nhập mã phòng (room_xxxxx)">
+                </div>
+                <button class="btn btn-secondary" id="joinRoomBtn"><i class="fas fa-door-open"></i> Tham gia phòng</button>
+            </div>
+        </div>
+
+        <!-- ========== ROOM PAGE ========== -->
+        <div id="roomPage" class="hidden">
+            <div class="room-header">
+                <div class="room-info">
+                    <div class="room-title">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span id="currentRoomName">Lớp học</span>
+                    </div>
+                    <div class="room-meta">
+                        <div class="room-id"><i class="fas fa-hashtag"></i> <span id="currentRoomId">room_xxx</span></div>
+                        <div class="room-time" id="roomTimeRemaining"><i class="fas fa-clock"></i> <span>45:00</span></div>
+                        <span id="roomSubjectGrade" style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px;font-size:0.82rem;font-weight:600;"></span>
+                    </div>
+                </div>
+                <div class="user-avatar" id="userAvatarHeader">B</div>
+            </div>
+
+            <div class="bank-controls" id="bankControls">
+                <button class="bank-btn" id="manageBankBtn"><i class="fas fa-database"></i> Quản lý ngân hàng đề</button>
+                <button class="bank-btn secondary" id="addFromBankBtn"><i class="fas fa-plus-circle"></i> Thêm đề từ ngân hàng</button>
+            </div>
+
+            <div class="room-content">
+                <div class="participants-section">
+                    <h3 class="participants-title"><i class="fas fa-users"></i> Người tham gia</h3>
+                    <div class="participants-container" id="participantsList">
+                        <div style="text-align:center;padding:40px 15px;">
+                            <div class="loading" style="margin:0 auto;border-color:#f59e0b rgba(245,158,11,0.3) rgba(245,158,11,0.3);border-top-color:#f59e0b;"></div>
+                            <p style="margin-top:10px;color:#64748b;font-size:0.9rem;">Đang tải...</p>
+                        </div>
+                    </div>
+                    <div class="student-submissions-section" id="studentSubmissionsSection">
+                        <h4 style="color:#d97706;margin-bottom:10px;font-weight:700;"><i class="fas fa-clipboard-list"></i> Bài làm của học sinh</h4>
+                        <div id="submissionsList"></div>
+                    </div>
+                </div>
+
+                <div class="content-section" style="position:relative;">
+                    <div class="waiting-overlay hidden" id="waitingOverlay">
+                        <i class="fas fa-hourglass-half"></i>
+                        <p>Chờ giáo viên bắt đầu thi...</p>
+                    </div>
+                    <div class="content-type-tabs">
+                        <div class="content-type-tab active" data-type="essay"><i class="fas fa-pen"></i> Tự luận</div>
+                        <div class="content-type-tab" data-type="mcq"><i class="fas fa-list-check"></i> Trắc nghiệm</div>
+                    </div>
+                    <div class="current-content-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="currentContentInfo">Đang tải nội dung...</span>
+                    </div>
+                    <div class="content-container">
+                        <div id="essayContent" class="content-type-content">
+                            <div class="essay-question-container">
+                                <div class="essay-question-text" id="essayQuestionText">Chưa có câu hỏi tự luận.</div>
+                                <div id="essayDifficultyBadge" style="margin-bottom:10px;"></div>
+                                <textarea class="essay-answer-input" id="essayAnswerInput" placeholder="Nhập câu trả lời của bạn..."></textarea>
+                                <button class="submit-answer-btn" id="submitEssayAnswerBtn">Nộp câu trả lời</button>
+                                <div class="answer-feedback" id="essayAnswerFeedback"></div>
+                            </div>
+                        </div>
+                        <div id="mcqContent" class="content-type-content hidden">
+                            <div class="mcq-question-container">
+                                <div class="mcq-question-text" id="mcqQuestionText">Chưa có câu hỏi trắc nghiệm.</div>
+                                <div id="mcqDifficultyBadge" style="margin-bottom:10px;"></div>
+                                <div class="mcq-options" id="mcqOptionsContainer"></div>
+                                <button class="submit-answer-btn" id="submitMcqAnswerBtn">Nộp câu trả lời</button>
+                                <div class="answer-feedback" id="mcqAnswerFeedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-controls">
+                        <button class="content-control-btn create-essay-btn" id="createEssayBtn"><i class="fas fa-plus-circle"></i> Tạo câu tự luận</button>
+                        <button class="content-control-btn create-mcq-btn" id="createMcqBtn"><i class="fas fa-plus-circle"></i> Tạo câu trắc nghiệm</button>
+                        <button class="content-control-btn ai-generate-btn" id="aiGenerateBtn"><i class="fas fa-robot"></i> Tạo bằng AI</button>
+                        <button class="content-control-btn next-content-btn" id="nextContentBtn"><i class="fas fa-forward"></i> Câu tiếp theo</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-controls">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div class="participant-count">
+                        <i class="fas fa-user-friends"></i>
+                        <span id="participantCount">0</span> người tham gia
+                    </div>
+                    <div class="voice-status disconnected" id="voiceStatus">
+                        <i class="fas fa-microphone-slash"></i>
+                        <span>Chưa kết nối mic/cam</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button class="mic-btn muted" id="toggleMicBtn" disabled>
+                        <i class="fas fa-microphone-slash"></i>
+                        <span>Bật Mic</span>
+                    </button>
+                    <button class="cam-btn off" id="toggleCamBtn" disabled>
+                        <i class="fas fa-video-slash"></i>
+                        <span>Bật Cam</span>
+                    </button>
+                    <button class="btn-room start-exam-btn" id="startExamBtn" style="display:none;">
+                        <i class="fas fa-play"></i> Bắt đầu thi
+                    </button>
+                    <button class="btn-room btn-exit" id="leaveRoomBtn">
+                        <i class="fas fa-sign-out-alt"></i> Rời phòng
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODALS ==================== -->
+        <div id="createEssayModal" class="modal">
+            <div class="modal-content">
+                <span class="material-symbols-outlined close" id="closeCreateEssayModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-plus-circle"></i> Tạo câu hỏi tự luận</h3></div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Câu hỏi</label>
+                        <textarea id="essayQuestion" placeholder="Nhập câu hỏi tự luận"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Đáp án đúng (mỗi dòng một đáp án chấp nhận được)</label>
+                        <textarea id="essayCorrectAnswer" placeholder="Ví dụ:&#10;Cách mạng tháng Tám năm 1945&#10;1945"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Độ khó</label>
+                        <select id="essayDifficulty">
+                            <option value="easy">Dễ</option>
+                            <option value="medium" selected>Trung bình</option>
+                            <option value="hard">Khó</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Điểm số</label>
+                        <input type="number" id="essayPoints" value="1" min="1" max="10">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary-btn" id="cancelCreateEssay">Hủy</button>
+                    <button class="modal-btn ai-generate-btn" id="aiGenerateEssayBtn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);"><i class="fas fa-robot"></i> AI tạo</button>
+                    <button class="modal-btn" id="saveEssayBtn">Tạo câu hỏi</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="createMcqModal" class="modal">
+            <div class="modal-content">
+                <span class="material-symbols-outlined close" id="closeCreateMcqModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-plus-circle"></i> Tạo câu hỏi trắc nghiệm</h3></div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Câu hỏi</label>
+                        <textarea id="mcqQuestion" placeholder="Nhập câu hỏi trắc nghiệm"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Lựa chọn (đánh dấu đáp án đúng)</label>
+                        <div id="mcqOptionsList"></div>
+                        <button type="button" class="add-option-btn" id="addMcqOptionBtn" style="margin-top:8px;"><i class="fas fa-plus"></i> Thêm lựa chọn</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Độ khó</label>
+                        <select id="mcqDifficulty">
+                            <option value="easy">Dễ</option>
+                            <option value="medium" selected>Trung bình</option>
+                            <option value="hard">Khó</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Điểm số</label>
+                        <input type="number" id="mcqPoints" value="1" min="1" max="10">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary-btn" id="cancelCreateMcq">Hủy</button>
+                    <button class="modal-btn ai-generate-btn" id="aiGenerateMcqBtn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);"><i class="fas fa-robot"></i> AI tạo</button>
+                    <button class="modal-btn" id="saveMcqBtn">Tạo câu hỏi</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="aiGenerateModal" class="modal">
+            <div class="modal-content">
+                <span class="material-symbols-outlined close" id="closeAiGenerateModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-robot"></i> Tạo câu hỏi bằng AI</h3></div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Chủ đề / Tên bài học</label>
+                        <input type="text" id="aiTopic" placeholder="Ví dụ: Cách mạng tháng Tám năm 1945">
+                    </div>
+                    <div class="form-group">
+                        <label>Loại câu hỏi</label>
+                        <select id="aiContentType">
+                            <option value="essay">Tự luận</option>
+                            <option value="mcq">Trắc nghiệm</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Số lượng</label>
+                        <input type="number" id="aiQuantity" value="5" min="1" max="15">
+                    </div>
+                    <div class="form-group">
+                        <label>Độ khó</label>
+                        <select id="aiDifficulty">
+                            <option value="easy">Dễ</option>
+                            <option value="medium">Trung bình</option>
+                            <option value="hard">Khó</option>
+                        </select>
+                    </div>
+                    <div id="aiLoading" style="display:none;text-align:center;padding:18px;">
+                        <div class="loading" style="margin:0 auto;border-color:#8b5cf6 rgba(139,92,246,0.3) rgba(139,92,246,0.3);border-top-color:#8b5cf6;"></div>
+                        <p style="margin-top:10px;color:#64748b;">AI đang tạo...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary-btn" id="cancelAiGenerate">Hủy</button>
+                    <button class="modal-btn ai-generate-btn" id="generateWithAiBtn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);"><i class="fas fa-robot"></i> Tạo bằng AI</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="aiReviewModal" class="modal">
+            <div class="modal-content" style="max-width:900px;">
+                <span class="material-symbols-outlined close" id="closeAiReviewModal">close</span>
+                <div class="modal-header">
+                    <h3><i class="fas fa-edit"></i> Xem & Sửa đề AI tạo trước khi gửi</h3>
+                </div>
+                <div class="modal-body">
+                    <p style="margin-bottom:14px;color:#64748b;font-size:0.92rem;">
+                        Giáo viên hãy kiểm tra câu hỏi và đáp án. Có thể sửa trực tiếp, xóa câu không hợp lý, rồi mới xác nhận lưu.
+                    </p>
+                    <div id="aiReviewList" style="max-height:55vh;overflow-y:auto;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary-btn" id="cancelAiReview">Hủy bỏ</button>
+                    <button class="modal-btn" id="confirmSaveAiQuestions" style="background:linear-gradient(135deg,#10b981,#059669);">
+                        <i class="fas fa-check"></i> Xác nhận & Lưu đề
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bankManagerModal" class="modal">
+            <div class="modal-content" style="max-width:820px;">
+                <span class="material-symbols-outlined close" id="closeBankManagerModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-database"></i> Quản lý ngân hàng đề</h3></div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Tên đề mới</label>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="newBankName" placeholder="Ví dụ: Đề kiểm tra 15 phút - Lịch sử 8 Bài 3" style="flex:1;">
+                            <button class="modal-btn" id="createBankBtn" style="margin-top:0;">Tạo đề</button>
+                        </div>
+                    </div>
+                    <div style="margin:14px 0;">
+                        <button class="modal-btn" id="showAddContentButtonsBtn" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);">
+                            <i class="fas fa-plus-circle"></i> Thêm nội dung vào đề đang chọn
+                        </button>
+                    </div>
+                    <div id="bankContentButtons" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                        <button class="modal-btn" id="bankCreateEssayBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);">Tạo tự luận</button>
+                        <button class="modal-btn" id="bankCreateMcqBtn" style="background:linear-gradient(135deg,#3b82f6,#2563eb);">Tạo trắc nghiệm</button>
+                        <button class="modal-btn secondary-btn" id="bankHideContentButtonsBtn">Ẩn</button>
+                    </div>
+                    <div id="bankSelectedInfo" style="display:none;background:#d1fae5;padding:10px 14px;border-radius:12px;margin-bottom:12px;">
+                        <i class="fas fa-check-circle" style="color:#10b981;"></i> Đang thêm vào đề: <strong id="bankTargetName"></strong>
+                    </div>
+                    <hr style="margin:16px 0;border:none;border-top:1px solid #e2e8f0;">
+                    <h4 style="font-weight:700;color:#334155;margin-bottom:12px;">Danh sách đề của bạn</h4>
+                    <div id="bankList" style="max-height:380px;overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="addBankModal" class="modal">
+            <div class="modal-content" style="max-width:820px;">
+                <span class="material-symbols-outlined close" id="closeAddBankModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-plus-circle"></i> Thêm đề từ ngân hàng vào phòng</h3></div>
+                <div class="modal-body">
+                    <div id="addBankList" style="max-height:480px;overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="homeBankModal" class="modal">
+            <div class="modal-content" style="max-width:820px;">
+                <span class="material-symbols-outlined close" id="closeHomeBankModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-folder-open"></i> Chọn đề từ ngân hàng</h3></div>
+                <div class="modal-body">
+                    <div id="homeBankList" style="max-height:480px;overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewBankModal" class="modal">
+            <div class="modal-content" style="max-width:700px;">
+                <span class="material-symbols-outlined close" id="closeViewBankModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-eye"></i> Chi tiết đề: <span id="viewBankName"></span></h3></div>
+                <div class="modal-body"><div id="viewBankContent" style="max-height:480px;overflow-y:auto;"></div></div>
+            </div>
+        </div>
+
+        <div id="editBankModal" class="modal">
+            <div class="modal-content" style="max-width:700px;">
+                <span class="material-symbols-outlined close" id="closeEditBankModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-edit"></i> Sửa đề: <span id="editBankName"></span></h3></div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Tên đề</label>
+                        <input type="text" id="editBankTitle">
+                    </div>
+                    <div class="form-group">
+                        <label>Nội dung đề</label>
+                        <div id="editBankContentsList" style="max-height:360px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:12px;padding:12px;"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary-btn" id="cancelEditBank">Hủy</button>
+                    <button class="modal-btn" id="saveEditBankBtn">Lưu thay đổi</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-text">Đang xử lý...</div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+        // ============================================================
+        // FIREBASE CONFIG
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJQEfA-r4WbEgqdw-SiF68Zwm5uUL917s",
+            authDomain: "ghat112.firebaseapp.com",
+            projectId: "ghat112",
+            storageBucket: "ghat112.firebasestorage.app",
+            messagingSenderId: "675229549390",
+            appId: "1:675229549390:web:9dd164dbb542c3df25541f",
+            measurementId: "G-MZCWLTPZ5Q"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // ============================================================
+        // WEBRTC CONFIG + STATE (ĐÃ SỬA LỖI NẶNG TRÊN MOBILE + INDICATOR)
+        // ============================================================
+        const ICE_SERVERS = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:stun3.l.google.com:19302' },
+                { urls: 'stun:stun4.l.google.com:19302' }
+            ]
+        };
+
+        let localStream = null;
+        let peerConnections = {};
+        let isMicMuted = true;
+        let isCamOff = true;
+        let isWebRTCJoined = false;
+        let signalListener = null;
+        let makingOffer = {};
+        let ignoreOffer = {};
+        let polite = {};
+        let remoteStreams = {};
+        let hasUserGesture = false; // quan trọng cho autoplay trên mobile
+
+        // ============================================================
+        // API KEY + AI HELPERS
+        // ============================================================
+        function getAPIKey() {
+            const originalKey = "v6xGqEar3C7yKR9K2GmO5dTZx2OLCg258qLWdF5o7kt5ImQu-ks";
+            return originalKey.split('').reverse().join('');
+        }
+        const API_URL = "https://api.shopaikey.com/v1/chat/completions";
+
+        function showLoading(msg) {
+            document.getElementById('loading-text').textContent = msg || 'Đang xử lý...';
+            document.getElementById('loading-overlay').classList.add('show');
+        }
+        function hideLoading() {
+            document.getElementById('loading-overlay').classList.remove('show');
+        }
+
+        // ============================================================
+        // GLOBAL STATE
+        // ============================================================
+        let currentUser = null;
+        let currentUserProfile = null;
+        let currentRoomId = null;
+        let isTeacher = false;
+        let participantsListener = null;
+        let roomListener = null;
+        let contentListener = null;
+        let submissionsListener = null;
+        let roomTimer = null;
+        let endTime = null;
+        let currentContentIndex = 0;
+        let roomContents = [];
+        let hasAnsweredCurrentContent = false;
+        let currentContentType = 'essay';
+        let selectedBankForRoom = null;
+        let isExamMode = false;
+        let examStarted = false;
+        let currentAddingBankId = null;
+        let pendingAiQuestions = [];
+        let pendingAiContentType = 'essay';
+        let pendingAiTarget = 'room';
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                const profileDoc = await db.collection('users').doc(user.uid).get();
+                if (profileDoc.exists) {
+                    currentUserProfile = profileDoc.data();
+                } else {
+                    currentUserProfile = { name: user.email ? user.email.split('@')[0] : 'Người dùng', role: 'student' };
+                }
+                showHomePage();
+            } else {
+                currentUser = null;
+                currentUserProfile = null;
+                showNeedLoginPage();
+            }
+        });
+
+        // ============================================================
+        // PAGE NAVIGATION
+        // ============================================================
+        function showNeedLoginPage() {
+            document.getElementById('needLoginPage').classList.remove('hidden');
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('roomPage').classList.add('hidden');
+        }
+        function showHomePage() {
+            document.getElementById('needLoginPage').classList.add('hidden');
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('roomPage').classList.add('hidden');
+            const name = currentUserProfile?.name || 'Bạn';
+            const role = currentUserProfile?.role || 'student';
+            document.getElementById('welcomeText').textContent = `Xin chào ${name} (${(role === 'teacher' || role === 'admin') ? 'Giáo viên' : 'Học sinh'})`;
+            if ((role === 'teacher' || role === 'admin')) {
+                document.getElementById('teacherHomeSection').classList.remove('hidden');
+            } else {
+                document.getElementById('teacherHomeSection').classList.add('hidden');
+            }
+        }
+
+        // ============================================================
+        // CREATE / JOIN ROOM
+        // ============================================================
+        document.getElementById('createRoomBtn').addEventListener('click', createRoom);
+        document.getElementById('joinRoomBtn').addEventListener('click', joinRoom);
+        document.getElementById('leaveRoomBtn').addEventListener('click', leaveRoom);
+
+        function createRoom() {
+            if (!currentUser || (currentUserProfile?.role !== 'teacher' && currentUserProfile?.role !== 'admin')) {
+                showNotification('Chỉ giáo viên mới tạo được phòng', 'warning');
+                return;
+            }
+            const roomName = document.getElementById('roomName').value.trim();
+            const subject = document.getElementById('roomSubject').value;
+            const grade = document.getElementById('roomGrade').value;
+            const duration = parseInt(document.getElementById('roomDuration').value);
+            if (!roomName) {
+                showNotification('Vui lòng nhập tên phòng', 'warning');
+                return;
+            }
+            const roomId = 'room_' + Math.random().toString(36).substr(2, 9);
+            const now = new Date();
+            const endTimeDate = new Date(now.getTime() + duration * 60000);
+            const createBtn = document.getElementById('createRoomBtn');
+            createBtn.innerHTML = '<div class="loading"></div> Đang tạo...';
+            createBtn.disabled = true;
+
+            let roomData = {
+                name: roomName,
+                subject: subject,
+                grade: grade,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                createdBy: currentUser.uid,
+                duration: duration,
+                endTime: firebase.firestore.Timestamp.fromDate(endTimeDate),
+                status: 'active',
+                teacherId: currentUser.uid,
+                teacherName: currentUserProfile.name
+            };
+            if (selectedBankForRoom && selectedBankForRoom.contents?.length > 0) {
+                roomData.examMode = true;
+                roomData.examContents = selectedBankForRoom.contents;
+                roomData.examStarted = false;
+                roomData.selectedBankId = selectedBankForRoom.id;
+                roomData.selectedBankName = selectedBankForRoom.name;
+            }
+
+            db.collection('rooms').doc(roomId).set(roomData)
+            .then(() => {
+                return db.collection('rooms').doc(roomId).collection('participants').doc(currentUser.uid).set({
+                    name: currentUserProfile.name,
+                    joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastActive: firebase.firestore.FieldValue.serverTimestamp(),
+                    isTeacher: true,
+                    score: 0
+                });
+            })
+            .then(() => {
+                showNotification(`Đã tạo phòng "${roomName}" thành công!`, 'success');
+                document.getElementById('roomName').value = '';
+                clearSelectedBank();
+                joinRoomById(roomId);
+            })
+            .catch(err => {
+                console.error(err);
+                showNotification('Lỗi tạo phòng', 'error');
+            })
+            .finally(() => {
+                createBtn.innerHTML = '<i class="fas fa-video"></i> Tạo phòng học';
+                createBtn.disabled = false;
+            });
+        }
+
+        function joinRoom() {
+            const roomId = document.getElementById('roomId').value.trim();
+            if (!roomId) {
+                showNotification('Vui lòng nhập mã phòng', 'warning');
+                return;
+            }
+            document.getElementById('roomId').value = '';
+            joinRoomById(roomId);
+        }
+
+        function joinRoomById(roomId) {
+            if (!currentUser) return;
+            db.collection('rooms').doc(roomId).get().then(doc => {
+                if (!doc.exists) {
+                    showNotification('Phòng không tồn tại', 'warning');
+                    return;
+                }
+                const roomData = doc.data();
+                if (roomData.status !== 'active') {
+                    showNotification('Phòng đã đóng', 'warning');
+                    return;
+                }
+                const now = new Date();
+                const roomEndTime = roomData.endTime.toDate();
+                if (now > roomEndTime) {
+                    showNotification('Thời gian phòng đã hết', 'warning');
+                    db.collection('rooms').doc(roomId).update({ status: 'expired' });
+                    return;
+                }
+                currentRoomId = roomId;
+                isTeacher = roomData.teacherId === currentUser.uid;
+                isExamMode = roomData.examMode === true;
+                examStarted = roomData.examStarted === true;
+
+                db.collection('rooms').doc(roomId).collection('participants').doc(currentUser.uid).set({
+                    name: currentUserProfile.name,
+                    joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastActive: firebase.firestore.FieldValue.serverTimestamp(),
+                    isTeacher: isTeacher,
+                    score: 0
+                }, { merge: true }).then(() => {
+                    showRoomPage();
+                    document.getElementById('currentRoomName').textContent = roomData.name;
+                    document.getElementById('currentRoomId').textContent = roomId;
+                    document.getElementById('userAvatarHeader').textContent = (currentUserProfile.name || 'U').charAt(0).toUpperCase();
+                    const subjMap = { su: 'Lịch sử' };
+                    document.getElementById('roomSubjectGrade').textContent = `${subjMap[roomData.subject] || roomData.subject} – Lớp ${roomData.grade}`;
+                    endTime = roomEndTime;
+                    if (!isExamMode || examStarted) startRoomTimer();
+                    else document.getElementById('roomTimeRemaining').innerHTML = `<i class="fas fa-clock"></i> <span>Chờ bắt đầu...</span>`;
+                    loadParticipants();
+                    loadContents();
+                    loadStudentSubmissions();
+                    updateContentControls();
+                    const bankControls = document.getElementById('bankControls');
+                    bankControls.style.display = (isTeacher && !(isExamMode && !examStarted)) ? 'flex' : 'none';
+                    const startExamBtn = document.getElementById('startExamBtn');
+                    startExamBtn.style.display = (isTeacher && isExamMode && !examStarted) ? 'flex' : 'none';
+                    showNotification(`Đã tham gia phòng "${roomData.name}"`, 'success');
+
+                    joinWebRTC(roomId);
+                });
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi tham gia phòng', 'error');
+            });
+        }
+
+        function showRoomPage() {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('roomPage').classList.remove('hidden');
+            document.getElementById('needLoginPage').classList.add('hidden');
+        }
+
+        function cleanupRoom() {
+            if (roomTimer) { clearInterval(roomTimer); roomTimer = null; }
+            if (participantsListener) { participantsListener(); participantsListener = null; }
+            if (roomListener) { roomListener(); roomListener = null; }
+            if (contentListener) { contentListener(); contentListener = null; }
+            if (submissionsListener) { submissionsListener(); submissionsListener = null; }
+            roomContents = [];
+            currentContentIndex = 0;
+            hasAnsweredCurrentContent = false;
+            isExamMode = false;
+            examStarted = false;
+            leaveWebRTC();
+        }
+
+        function startRoomTimer() {
+            if (roomTimer) clearInterval(roomTimer);
+            function updateTimer() {
+                if (!endTime) return;
+                const now = new Date();
+                const remain = endTime - now;
+                if (remain <= 0) {
+                    showNotification('Thời gian phòng đã hết', 'warning');
+                    leaveRoom();
+                    return;
+                }
+                const m = Math.floor(remain / 60000);
+                const s = Math.floor((remain % 60000) / 1000);
+                const el = document.getElementById('roomTimeRemaining');
+                el.innerHTML = `<i class="fas fa-clock"></i> <span>${m}:${s.toString().padStart(2,'0')}</span>`;
+                if (m < 5) el.classList.add('time-critical');
+                else el.classList.remove('time-critical');
+            }
+            updateTimer();
+            roomTimer = setInterval(updateTimer, 1000);
+        }
+
+        function leaveRoom() {
+            if (!currentRoomId || !currentUser) return;
+            db.collection('rooms').doc(currentRoomId).collection('participants').doc(currentUser.uid).delete()
+            .then(() => {
+                cleanupRoom();
+                currentRoomId = null;
+                showHomePage();
+                showNotification('Đã rời phòng', 'info');
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi rời phòng', 'error');
+            });
+        }
+
+        // ============================================================
+        // WEBRTC VOICE + VIDEO (ĐÃ VIẾT LẠI HOÀN TOÀN - SỬA LỖI NẶNG)
+        // ============================================================
+        // Hàm quan trọng: ép tất cả video play sau user gesture (giống Google Meet)
+        // Không bao giờ để video fullscreen trên mobile
+        function resumeAllVideos() {
+            hasUserGesture = true;
+            document.querySelectorAll('video').forEach(v => {
+                // Ép playsinline mọi lúc
+                v.setAttribute('playsinline', '');
+                v.setAttribute('webkit-playsinline', '');
+                v.playsInline = true;
+                v.controls = false;
+                // Ngăn fullscreen
+                v.setAttribute('x-webkit-airplay', 'deny');
+                if (v.srcObject && v.paused) {
+                    const p = v.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(e => console.warn('resume play blocked', e));
+                    }
+                }
+            });
+        }
+
+        // Ngăn video bị fullscreen trên mobile khi user tap
+        function preventVideoFullscreen(videoEl) {
+            if (!videoEl) return;
+            videoEl.setAttribute('playsinline', '');
+            videoEl.setAttribute('webkit-playsinline', '');
+            videoEl.playsInline = true;
+            videoEl.controls = false;
+            // Chặn requestFullscreen nếu có
+            videoEl.addEventListener('webkitbeginfullscreen', (e) => {
+                e.preventDefault();
+                if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }, true);
+            videoEl.addEventListener('fullscreenchange', () => {
+                if (document.fullscreenElement === videoEl) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+        }
+
+        async function joinWebRTC(channelName) {
+            try {
+                // Xin quyền mic + cam
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    },
+                    video: {
+                        width: { ideal: 480 },
+                        height: { ideal: 360 },
+                        facingMode: 'user'
+                    }
+                });
+
+                // Tắt mặc định
+                localStream.getAudioTracks().forEach(track => { track.enabled = false; });
+                localStream.getVideoTracks().forEach(track => { track.enabled = false; });
+                isMicMuted = true;
+                isCamOff = true;
+
+                isWebRTCJoined = true;
+                updateMicUI();
+                updateCamUI();
+                updateVoiceStatus(true);
+                document.getElementById('toggleMicBtn').disabled = false;
+                document.getElementById('toggleCamBtn').disabled = false;
+                showNotification("Đã kết nối mic & cam thành công! Nhấn nút để bật", "success");
+
+                // Lắng nghe signal
+                startSignalListener(channelName);
+
+                // Tạo peer connection với những người đang có trong phòng
+                const participantsSnap = await db.collection('rooms').doc(channelName).collection('participants').get();
+                participantsSnap.forEach(doc => {
+                    const remoteUid = doc.id;
+                    if (remoteUid !== currentUser.uid) {
+                        createPeerConnection(remoteUid, true);
+                    }
+                });
+
+                // Sau khi getUserMedia thành công coi như đã có user gesture
+                setTimeout(resumeAllVideos, 300);
+
+                // Thêm gesture listener toàn cục (giống Meet) để play video remote khi user tương tác bất kỳ
+                const unlock = () => {
+                    resumeAllVideos();
+                    document.removeEventListener('click', unlock);
+                    document.removeEventListener('touchstart', unlock);
+                };
+                document.addEventListener('click', unlock, { once: true });
+                document.addEventListener('touchstart', unlock, { once: true });
+
+            } catch (err) {
+                console.error("WebRTC join error:", err);
+                let msg = "Không thể kết nối mic/cam: ";
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    msg += "Bạn đã từ chối quyền truy cập microphone hoặc camera. Hãy cho phép trong trình duyệt.";
+                } else if (err.name === 'NotFoundError') {
+                    msg += "Không tìm thấy microphone hoặc camera.";
+                } else {
+                    msg += (err.message || "Lỗi không xác định");
+                }
+                showNotification(msg, "error");
+                updateVoiceStatus(false);
+            }
+        }
+
+        function startSignalListener(roomId) {
+            if (signalListener) signalListener();
+
+            signalListener = db.collection('rooms').doc(roomId).collection('webrtcSignals')
+                .where('to', '==', currentUser.uid)
+                .onSnapshot(async (snapshot) => {
+                    for (const change of snapshot.docChanges()) {
+                        if (change.type !== 'added') continue;
+                        const data = change.doc.data();
+                        const fromUid = data.from;
+                        const type = data.type;
+
+                        // Xóa signal ngay sau khi nhận
+                        try { await change.doc.ref.delete(); } catch(e) {}
+
+                        if (!peerConnections[fromUid]) {
+                            createPeerConnection(fromUid, false);
+                        }
+
+                        const pc = peerConnections[fromUid];
+                        if (!pc) continue;
+
+                        try {
+                            if (type === 'offer') {
+                                const offerCollision = (makingOffer[fromUid] || pc.signalingState !== 'stable');
+                                ignoreOffer[fromUid] = !polite[fromUid] && offerCollision;
+                                if (ignoreOffer[fromUid]) {
+                                    console.log('Ignoring colliding offer from', fromUid);
+                                    continue;
+                                }
+                                await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+                                const answer = await pc.createAnswer();
+                                await pc.setLocalDescription(answer);
+                                await sendSignal(roomId, fromUid, 'answer', pc.localDescription);
+                            }
+                            else if (type === 'answer') {
+                                if (pc.signalingState === 'have-local-offer') {
+                                    await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+                                }
+                            }
+                            else if (type === 'ice') {
+                                if (data.candidate) {
+                                    try {
+                                        await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+                                    } catch (e) {
+                                        if (!ignoreOffer[fromUid]) {
+                                            console.warn('Error adding ICE candidate', e);
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (err) {
+                            console.error('Signal handling error:', err);
+                        }
+                    }
+                });
+        }
+
+        function createPeerConnection(remoteUid, isInitiator) {
+            if (peerConnections[remoteUid]) return peerConnections[remoteUid];
+
+            polite[remoteUid] = currentUser.uid > remoteUid;
+            makingOffer[remoteUid] = false;
+            ignoreOffer[remoteUid] = false;
+
+            const pc = new RTCPeerConnection(ICE_SERVERS);
+            peerConnections[remoteUid] = pc;
+
+            // Thêm local tracks
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    pc.addTrack(track, localStream);
+                });
+            }
+
+            // ========== SỬA LỖI NẶNG NHẤT: tích lũy track vào cùng MediaStream + autoplay mobile ==========
+            pc.ontrack = (event) => {
+                console.log('Nhận track từ', remoteUid, event.track.kind);
+
+                let stream = remoteStreams[remoteUid];
+                if (!stream) {
+                    stream = new MediaStream();
+                    remoteStreams[remoteUid] = stream;
+                }
+
+                // Chỉ add nếu chưa có
+                if (!stream.getTracks().find(t => t.id === event.track.id)) {
+                    stream.addTrack(event.track);
+                }
+
+                const videoEl = document.getElementById(`video-${remoteUid}`);
+                if (videoEl) {
+                    preventVideoFullscreen(videoEl);
+                    if (videoEl.srcObject !== stream) {
+                        videoEl.srcObject = stream;
+                    }
+                    // Cố gắng play ngay (sau user gesture sẽ thành công)
+                    videoEl.play().catch(e => console.warn('Autoplay blocked for remote', e));
+                }
+
+                // Quan trọng: khi track mute/unmute (do sender bật/tắt enabled) thì update icon
+                event.track.onmute = () => {
+                    console.log('Track muted from', remoteUid, event.track.kind);
+                    updateParticipantMediaIndicators(remoteUid);
+                };
+                event.track.onunmute = () => {
+                    console.log('Track unmuted from', remoteUid, event.track.kind);
+                    updateParticipantMediaIndicators(remoteUid);
+                    // Khi unmute cố play lại
+                    const v = document.getElementById(`video-${remoteUid}`);
+                    if (v) {
+                        preventVideoFullscreen(v);
+                        v.play().catch(()=>{});
+                    }
+                };
+                event.track.onended = () => {
+                    updateParticipantMediaIndicators(remoteUid);
+                };
+
+                // Gọi ngay để set icon đúng trạng thái ban đầu
+                updateParticipantMediaIndicators(remoteUid);
+                
+                // Nếu đã có user gesture thì ép play tất cả
+                if (hasUserGesture) {
+                    setTimeout(resumeAllVideos, 100);
+                }
+            };
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate && currentRoomId) {
+                    sendSignal(currentRoomId, remoteUid, 'ice', null, event.candidate.toJSON());
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                console.log('Connection state with', remoteUid, ':', pc.connectionState);
+                if (pc.connectionState === 'failed') {
+                    console.warn('Connection failed with', remoteUid, '- attempting ICE restart');
+                    try {
+                        if (typeof pc.restartIce === 'function') {
+                            pc.restartIce();
+                        }
+                    } catch (e) {
+                        console.warn('restartIce error', e);
+                    }
+                }
+            };
+
+            pc.oniceconnectionstatechange = () => {
+                console.log('ICE state with', remoteUid, ':', pc.iceConnectionState);
+            };
+
+            if (isInitiator) {
+                pc.onnegotiationneeded = async () => {
+                    try {
+                        makingOffer[remoteUid] = true;
+                        const offer = await pc.createOffer();
+                        await pc.setLocalDescription(offer);
+                        await sendSignal(currentRoomId, remoteUid, 'offer', pc.localDescription);
+                    } catch (err) {
+                        console.error('Negotiation error', err);
+                    } finally {
+                        makingOffer[remoteUid] = false;
+                    }
+                };
+            }
+
+            return pc;
+        }
+
+        async function sendSignal(roomId, toUid, type, sdp = null, candidate = null) {
+            try {
+                const payload = {
+                    from: currentUser.uid,
+                    to: toUid,
+                    type: type,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                if (sdp) payload.sdp = { type: sdp.type, sdp: sdp.sdp };
+                if (candidate) payload.candidate = candidate;
+
+                await db.collection('rooms').doc(roomId).collection('webrtcSignals').add(payload);
+            } catch (err) {
+                console.error('Send signal error', err);
+            }
+        }
+
+        async function leaveWebRTC() {
+            try {
+                Object.keys(peerConnections).forEach(uid => {
+                    const pc = peerConnections[uid];
+                    if (pc) {
+                        try { pc.close(); } catch(e) {}
+                    }
+                });
+                peerConnections = {};
+                makingOffer = {};
+                ignoreOffer = {};
+                polite = {};
+                remoteStreams = {};
+
+                if (localStream) {
+                    localStream.getTracks().forEach(track => {
+                        try { track.stop(); } catch(e) {}
+                    });
+                    localStream = null;
+                }
+
+                if (signalListener) {
+                    signalListener();
+                    signalListener = null;
+                }
+
+                if (currentRoomId && currentUser) {
+                    try {
+                        const signals = await db.collection('rooms').doc(currentRoomId)
+                            .collection('webrtcSignals')
+                            .where('from', '==', currentUser.uid)
+                            .get();
+                        const batch = db.batch();
+                        signals.forEach(doc => batch.delete(doc.ref));
+                        await batch.commit();
+                    } catch (e) {}
+                }
+
+                isWebRTCJoined = false;
+                isMicMuted = true;
+                isCamOff = true;
+                updateMicUI();
+                updateCamUI();
+                updateVoiceStatus(false);
+                document.getElementById('toggleMicBtn').disabled = true;
+                document.getElementById('toggleCamBtn').disabled = true;
+            } catch (err) {
+                console.error("Leave WebRTC error:", err);
+            }
+        }
+
+        async function toggleMicrophone() {
+            if (!localStream || !isWebRTCJoined) {
+                showNotification("Chưa kết nối mic", "warning");
+                return;
+            }
+
+            try {
+                isMicMuted = !isMicMuted;
+                localStream.getAudioTracks().forEach(track => {
+                    track.enabled = !isMicMuted;
+                });
+                updateMicUI();
+                updateParticipantMediaIndicators(currentUser.uid);
+                
+                // User gesture → ép play video
+                resumeAllVideos();
+                
+                if (isMicMuted) {
+                    showNotification("Đã tắt mic", "info");
+                } else {
+                    showNotification("Đã bật mic", "success");
+                }
+            } catch (err) {
+                console.error("Toggle mic error:", err);
+                showNotification("Lỗi bật/tắt mic", "error");
+            }
+        }
+
+        async function toggleCamera() {
+            if (!localStream || !isWebRTCJoined) {
+                showNotification("Chưa kết nối camera", "warning");
+                return;
+            }
+
+            try {
+                isCamOff = !isCamOff;
+                localStream.getVideoTracks().forEach(track => {
+                    track.enabled = !isCamOff;
+                });
+                updateCamUI();
+                updateParticipantMediaIndicators(currentUser.uid);
+                
+                // User gesture → ép play video
+                resumeAllVideos();
+                
+                if (isCamOff) {
+                    showNotification("Đã tắt camera", "info");
+                } else {
+                    showNotification("Đã bật camera", "success");
+                }
+            } catch (err) {
+                console.error("Toggle cam error:", err);
+                showNotification("Lỗi bật/tắt camera", "error");
+            }
+        }
+
+        function updateMicUI() {
+            const btn = document.getElementById('toggleMicBtn');
+            if (!btn) return;
+
+            if (isMicMuted) {
+                btn.className = "mic-btn muted";
+                btn.innerHTML = `<i class="fas fa-microphone-slash"></i> <span>Bật Mic</span>`;
+            } else {
+                btn.className = "mic-btn unmuted";
+                btn.innerHTML = `<i class="fas fa-microphone"></i> <span>Tắt Mic</span>`;
+            }
+        }
+
+        function updateCamUI() {
+            const btn = document.getElementById('toggleCamBtn');
+            if (!btn) return;
+
+            if (isCamOff) {
+                btn.className = "cam-btn off";
+                btn.innerHTML = `<i class="fas fa-video-slash"></i> <span>Bật Cam</span>`;
+            } else {
+                btn.className = "cam-btn on";
+                btn.innerHTML = `<i class="fas fa-video"></i> <span>Tắt Cam</span>`;
+            }
+        }
+
+        function updateVoiceStatus(connected) {
+            const el = document.getElementById('voiceStatus');
+            if (!el) return;
+            if (connected) {
+                el.className = "voice-status connected";
+                el.innerHTML = `<i class="fas fa-video"></i> <span>Đã kết nối mic/cam</span>`;
+            } else {
+                el.className = "voice-status disconnected";
+                el.innerHTML = `<i class="fas fa-video-slash"></i> <span>Chưa kết nối mic/cam</span>`;
+            }
+        }
+
+        // ========== SỬA LỖI CHÍNH: Indicator đúng cho cả local + remote ==========
+        // Remote track: dùng .muted (vì sender set enabled=false → receiver thấy muted=true)
+        // Local track: dùng biến isMicMuted / isCamOff
+        function updateParticipantMediaIndicators(uid) {
+            const avatar = document.getElementById(`avatar-${uid}`);
+            if (!avatar) return;
+
+            const micStatus = avatar.querySelector('.mic-status');
+            const camStatus = avatar.querySelector('.cam-status');
+            const videoEl = document.getElementById(`video-${uid}`);
+            if (!micStatus || !camStatus) return;
+
+            let micMuted = true;
+            let camOff = true;
+
+            if (uid === currentUser.uid) {
+                // LOCAL
+                micMuted = isMicMuted;
+                camOff = isCamOff;
+
+                if (videoEl) {
+                    preventVideoFullscreen(videoEl);
+                    if (!camOff && localStream) {
+                        if (videoEl.srcObject !== localStream) {
+                            videoEl.srcObject = localStream;
+                            videoEl.muted = true; // local luôn mute để không echo
+                        }
+                        videoEl.play().catch(() => {});
+                    }
+                }
+            } else {
+                // REMOTE
+                const stream = remoteStreams[uid];
+                if (stream) {
+                    const audioTracks = stream.getAudioTracks();
+                    const videoTracks = stream.getVideoTracks();
+
+                    if (audioTracks.length > 0) {
+                        const t = audioTracks[0];
+                        // Quan trọng: remote dùng muted, không dùng enabled
+                        micMuted = t.muted || t.readyState === 'ended';
+                    }
+                    if (videoTracks.length > 0) {
+                        const t = videoTracks[0];
+                        // Quan trọng: remote dùng muted
+                        camOff = t.muted || t.readyState === 'ended';
+                    }
+
+                    if (videoEl) {
+                        preventVideoFullscreen(videoEl);
+                        if (videoEl.srcObject !== stream) {
+                            videoEl.srcObject = stream;
+                        }
+                        // Cố play (sau gesture sẽ OK) - KHÔNG BAO GIỜ fullscreen
+                        videoEl.play().catch(() => {});
+                    }
+                }
+            }
+
+            // Update icon mic
+            if (micMuted) {
+                micStatus.classList.add('muted');
+                micStatus.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+            } else {
+                micStatus.classList.remove('muted');
+                micStatus.innerHTML = '<i class="fas fa-microphone"></i>';
+            }
+
+            // Update icon cam + class video-on
+            if (camOff) {
+                camStatus.classList.add('off');
+                camStatus.innerHTML = '<i class="fas fa-video-slash"></i>';
+                avatar.classList.remove('video-on');
+            } else {
+                camStatus.classList.remove('off');
+                camStatus.innerHTML = '<i class="fas fa-video"></i>';
+                avatar.classList.add('video-on');
+            }
+        }
+
+        document.getElementById('toggleMicBtn').addEventListener('click', toggleMicrophone);
+        document.getElementById('toggleCamBtn').addEventListener('click', toggleCamera);
+
+        // ============================================================
+        // PARTICIPANTS + ROOM LISTENER
+        // ============================================================
+        function loadParticipants() {
+            if (!currentRoomId) return;
+            const listEl = document.getElementById('participantsList');
+            if (participantsListener) participantsListener();
+            participantsListener = db.collection('rooms').doc(currentRoomId).collection('participants')
+                .orderBy('joinedAt')
+                .onSnapshot(snapshot => {
+                    if (snapshot.empty) {
+                        listEl.innerHTML = `<div style="text-align:center;padding:40px 15px;color:#64748b;"><i class="fas fa-user-slash" style="font-size:2.2rem;margin-bottom:10px;"></i><p>Chưa có người tham gia</p></div>`;
+                        document.getElementById('participantCount').textContent = '0';
+                        return;
+                    }
+                    let html = '<div class="participants-grid">';
+                    let count = 0;
+                    const currentRemoteUids = new Set();
+
+                    snapshot.forEach(doc => {
+                        const p = doc.data();
+                        const pid = doc.id;
+                        count++;
+                        currentRemoteUids.add(pid);
+
+                        if (pid !== currentUser.uid && isWebRTCJoined && !peerConnections[pid]) {
+                            createPeerConnection(pid, true);
+                        }
+
+                        const isMe = pid === currentUser.uid;
+                        // SỬA LỖI: Thêm playsinline + webkit-playsinline đầy đủ + muted cho local
+                        html += `
+                            <div class="participant-card ${isMe ? 'participant-current' : ''}">
+                                <div class="participant-avatar" id="avatar-${pid}">
+                                    <video id="video-${pid}" autoplay playsinline webkit-playsinline ${isMe ? 'muted' : ''}></video>
+                                    <span class="avatar-letter">${(p.name||'?').charAt(0).toUpperCase()}</span>
+                                    <div class="mic-status muted" title="Mic">
+                                        <i class="fas fa-microphone-slash"></i>
+                                    </div>
+                                    <div class="cam-status off" title="Cam">
+                                        <i class="fas fa-video-slash"></i>
+                                    </div>
+                                </div>
+                                ${p.isTeacher ? '<div class="teacher-badge"><i class="fas fa-crown"></i></div>' : ''}
+                                <div class="participant-name">
+                                    ${p.name}
+                                    ${p.isTeacher ? '<span class="role-badge teacher">GV</span>' : '<span class="role-badge student">HS</span>'}
+                                </div>
+                                <div class="participant-score">${p.score || 0} điểm</div>
+                                ${isMe ? '<div style="color:#d97706;font-size:0.78rem;margin-top:4px;font-weight:600;"><i class="fas fa-user-circle"></i> Bạn</div>' : ''}
+                            </div>`;
+                    });
+                    html += '</div>';
+                    listEl.innerHTML = html;
+                    document.getElementById('participantCount').textContent = count;
+
+                    // Sau khi render, set lại attribute playsinline và prevent fullscreen
+                    snapshot.forEach(doc => {
+                        const pid = doc.id;
+                        const v = document.getElementById(`video-${pid}`);
+                        if (v) preventVideoFullscreen(v);
+                    });
+
+                    if (isWebRTCJoined) {
+                        updateParticipantMediaIndicators(currentUser.uid);
+                        Object.keys(remoteStreams).forEach(uid => {
+                            updateParticipantMediaIndicators(uid);
+                        });
+                        // Sau khi render lại, cố play video
+                        if (hasUserGesture) {
+                            setTimeout(resumeAllVideos, 150);
+                        }
+                    }
+
+                    // Đóng connection của người đã rời
+                    Object.keys(peerConnections).forEach(uid => {
+                        if (!currentRemoteUids.has(uid)) {
+                            console.log('Peer left, closing connection:', uid);
+                            const pc = peerConnections[uid];
+                            if (pc) {
+                                try { pc.close(); } catch(e) {}
+                            }
+                            delete peerConnections[uid];
+                            delete makingOffer[uid];
+                            delete ignoreOffer[uid];
+                            delete polite[uid];
+                            delete remoteStreams[uid];
+                        }
+                    });
+                });
+
+            if (roomListener) roomListener();
+            roomListener = db.collection('rooms').doc(currentRoomId).onSnapshot(doc => {
+                if (!doc.exists) {
+                    showNotification('Phòng đã bị đóng', 'warning');
+                    leaveRoom();
+                    return;
+                }
+                const data = doc.data();
+                if (data.status === 'expired') {
+                    showNotification('Thời gian phòng đã hết', 'warning');
+                    leaveRoom();
+                    return;
+                }
+                if (data.endTime) {
+                    const newEnd = data.endTime.toDate();
+                    if (!endTime || newEnd.getTime() !== endTime.getTime()) {
+                        endTime = newEnd;
+                        startRoomTimer();
+                    }
+                }
+                isTeacher = data.teacherId === currentUser.uid;
+                const newExamMode = data.examMode === true;
+                const newExamStarted = data.examStarted === true;
+                if (newExamMode !== isExamMode || newExamStarted !== examStarted) {
+                    isExamMode = newExamMode;
+                    examStarted = newExamStarted;
+                    if (!isTeacher && isExamMode) {
+                        if (examStarted) {
+                            document.getElementById('waitingOverlay').classList.add('hidden');
+                            if (roomContents.length === 0) loadContents();
+                            startRoomTimer();
+                        } else {
+                            document.getElementById('waitingOverlay').classList.remove('hidden');
+                        }
+                    } else if (isTeacher && isExamMode && !examStarted) {
+                        document.getElementById('startExamBtn').style.display = 'flex';
+                        document.getElementById('waitingOverlay').classList.add('hidden');
+                    } else if (isTeacher && isExamMode && examStarted) {
+                        document.getElementById('startExamBtn').style.display = 'none';
+                    }
+                }
+                updateContentControls();
+                document.getElementById('bankControls').style.display = (isTeacher && !(isExamMode && !examStarted)) ? 'flex' : 'none';
+            });
+        }
+
+        // ============================================================
+        // CONTENTS + SUBMISSIONS
+        // ============================================================
+        function loadContents() {
+            if (!currentRoomId) return;
+            if (contentListener) contentListener();
+            contentListener = db.collection('rooms').doc(currentRoomId).collection('contents')
+                .orderBy('createdAt', 'asc')
+                .onSnapshot(snapshot => {
+                    roomContents = [];
+                    snapshot.forEach(doc => roomContents.push({ id: doc.id, ...doc.data() }));
+                    if (roomContents.length > 0) {
+                        if (currentContentIndex >= roomContents.length) currentContentIndex = 0;
+                        showContent(roomContents[currentContentIndex]);
+                        hasAnsweredCurrentContent = false;
+                        resetAnswerControls();
+                    } else {
+                        showNoContentMessage();
+                    }
+                    updateContentInfo();
+                });
+        }
+
+        function loadStudentSubmissions() {
+            if (!currentRoomId) return;
+            if (submissionsListener) submissionsListener();
+            submissionsListener = db.collection('rooms').doc(currentRoomId).collection('submissions')
+                .orderBy('submittedAt', 'desc')
+                .onSnapshot(snapshot => {
+                    const list = document.getElementById('submissionsList');
+                    if (snapshot.empty) {
+                        list.innerHTML = `<div style="text-align:center;padding:18px;color:#94a3b8;"><i class="fas fa-inbox"></i><p>Chưa có bài làm</p></div>`;
+                        return;
+                    }
+                    let html = '';
+                    snapshot.forEach(doc => {
+                        const s = doc.data();
+                        const statusClass = s.isCorrect === true ? 'submission-correct' : (s.isCorrect === false ? 'submission-incorrect' : 'submission-pending');
+                        const statusText = s.isCorrect === true ? 'Đúng' : (s.isCorrect === false ? 'Sai' : 'Chờ chấm');
+                        html += `
+                            <div class="submission-item">
+                                <div class="submission-student">
+                                    <i class="fas fa-user"></i> ${s.studentName || s.studentId}
+                                    <span class="role-badge ${s.isTeacher ? 'teacher' : 'student'}">${s.isTeacher ? 'GV' : 'HS'}</span>
+                                </div>
+                                <div class="submission-answer"><strong>Trả lời:</strong> ${s.answer || s.selectedOption || '—'}</div>
+                                <div>
+                                    <span class="submission-status ${statusClass}">${statusText}</span>
+                                    ${s.pointsEarned ? ` +${s.pointsEarned} điểm` : ''}
+                                </div>
+                                <div style="font-size:0.7rem;color:#94a3b8;margin-top:4px;">
+                                    ${s.submittedAt ? new Date(s.submittedAt.toDate()).toLocaleString('vi-VN') : ''}
+                                </div>
+                            </div>`;
+                    });
+                    list.innerHTML = html;
+                });
+        }
+
+        function saveSubmission(contentId, content, answer, isCorrect, pointsEarned) {
+            if (!currentRoomId) return;
+            db.collection('rooms').doc(currentRoomId).collection('submissions').add({
+                contentId,
+                studentId: currentUser.uid,
+                studentName: currentUserProfile.name,
+                isTeacher: isTeacher,
+                answer,
+                isCorrect,
+                pointsEarned,
+                submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                contentType: content.type,
+                difficulty: content.difficulty || 'medium'
+            }).catch(err => console.error(err));
+        }
+
+        function showContent(content) {
+            currentContentType = content.type || 'essay';
+            document.querySelectorAll('.content-type-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-type') === currentContentType);
+            });
+            switchContentType(currentContentType);
+
+            const diffMap = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
+            const diffClass = { easy: 'diff-easy', medium: 'diff-medium', hard: 'diff-hard' };
+
+            if (content.type === 'essay') {
+                document.getElementById('essayQuestionText').textContent = content.question;
+                document.getElementById('essayDifficultyBadge').innerHTML = content.difficulty
+                    ? `<span class="difficulty-badge ${diffClass[content.difficulty] || 'diff-medium'}">${diffMap[content.difficulty] || content.difficulty}</span>`
+                    : '';
+            } else if (content.type === 'mcq') {
+                document.getElementById('mcqQuestionText').textContent = content.question;
+                document.getElementById('mcqDifficultyBadge').innerHTML = content.difficulty
+                    ? `<span class="difficulty-badge ${diffClass[content.difficulty] || 'diff-medium'}">${diffMap[content.difficulty] || content.difficulty}</span>`
+                    : '';
+                const container = document.getElementById('mcqOptionsContainer');
+                container.innerHTML = '';
+                if (content.options && Array.isArray(content.options)) {
+                    content.options.forEach((opt, idx) => {
+                        const id = `mcq_opt_${idx}`;
+                        const div = document.createElement('div');
+                        div.className = 'mcq-option';
+                        div.innerHTML = `<input type="radio" id="${id}" name="mcq_option" value="${opt.text.replace(/"/g,'&quot;')}"><label for="${id}">${opt.text}</label>`;
+                        container.appendChild(div);
+                        div.addEventListener('click', function() {
+                            document.querySelectorAll('.mcq-option').forEach(o => o.classList.remove('selected'));
+                            this.classList.add('selected');
+                            const radio = this.querySelector('input');
+                            if (radio) radio.checked = true;
+                        });
+                    });
+                }
+            }
+            updateContentInfo();
+        }
+
+        function switchContentType(type) {
+            document.querySelectorAll('.content-type-content').forEach(c => c.classList.add('hidden'));
+            const el = document.getElementById(type + 'Content');
+            if (el) el.classList.remove('hidden');
+            currentContentType = type;
+            document.querySelectorAll('.content-type-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-type') === type);
+            });
+        }
+
+        function showNoContentMessage() {
+            document.getElementById('essayQuestionText').textContent = 'Chưa có câu hỏi tự luận. Giáo viên hãy tạo câu hỏi!';
+            document.getElementById('mcqQuestionText').textContent = 'Chưa có câu hỏi trắc nghiệm. Giáo viên hãy tạo câu hỏi!';
+            document.getElementById('essayDifficultyBadge').innerHTML = '';
+            document.getElementById('mcqDifficultyBadge').innerHTML = '';
+            resetAnswerControls();
+        }
+
+        function resetAnswerControls() {
+            document.getElementById('essayAnswerInput').value = '';
+            document.getElementById('essayAnswerFeedback').style.display = 'none';
+            document.getElementById('submitEssayAnswerBtn').disabled = false;
+            document.getElementById('essayAnswerInput').disabled = false;
+            document.querySelectorAll('.mcq-option').forEach(o => {
+                o.classList.remove('selected');
+                o.style.pointerEvents = 'auto';
+                o.style.backgroundColor = '';
+                o.style.borderColor = '';
+            });
+            document.querySelectorAll('input[name="mcq_option"]').forEach(r => r.checked = false);
+            document.getElementById('mcqAnswerFeedback').style.display = 'none';
+            document.getElementById('submitMcqAnswerBtn').disabled = false;
+        }
+
+        function updateContentInfo() {
+            let text = '';
+            if (roomContents.length === 0) text = 'Chưa có nội dung';
+            else {
+                const c = roomContents[currentContentIndex];
+                const typeMap = { essay: 'Tự luận', mcq: 'Trắc nghiệm' };
+                text = `${typeMap[c.type] || 'Nội dung'} ${currentContentIndex + 1}/${roomContents.length}`;
+                if (c.points) text += ` • ${c.points} điểm`;
+                if (c.difficulty) {
+                    const d = { easy: 'Dễ', medium: 'TB', hard: 'Khó' };
+                    text += ` • ${d[c.difficulty] || c.difficulty}`;
+                }
+            }
+            document.getElementById('currentContentInfo').textContent = text;
+        }
+
+        // ============================================================
+        // CREATE QUESTIONS + AI + BANK
+        // ============================================================
+        document.getElementById('createEssayBtn').addEventListener('click', openCreateEssayModal);
+        document.getElementById('saveEssayBtn').addEventListener('click', saveEssay);
+        document.getElementById('cancelCreateEssay').addEventListener('click', closeCreateEssayModal);
+        document.getElementById('closeCreateEssayModal').addEventListener('click', closeCreateEssayModal);
+        document.getElementById('submitEssayAnswerBtn').addEventListener('click', submitEssayAnswer);
+        document.getElementById('aiGenerateEssayBtn').addEventListener('click', () => {
+            openAiGenerateModal();
+            document.getElementById('aiContentType').value = 'essay';
+        });
+
+        document.getElementById('createMcqBtn').addEventListener('click', openCreateMcqModal);
+        document.getElementById('saveMcqBtn').addEventListener('click', saveMcq);
+        document.getElementById('cancelCreateMcq').addEventListener('click', closeCreateMcqModal);
+        document.getElementById('closeCreateMcqModal').addEventListener('click', closeCreateMcqModal);
+        document.getElementById('addMcqOptionBtn').addEventListener('click', addMcqOption);
+        document.getElementById('submitMcqAnswerBtn').addEventListener('click', submitMcqAnswer);
+        document.getElementById('aiGenerateMcqBtn').addEventListener('click', () => {
+            openAiGenerateModal();
+            document.getElementById('aiContentType').value = 'mcq';
+        });
+
+        document.getElementById('aiGenerateBtn').addEventListener('click', openAiGenerateModal);
+        document.getElementById('generateWithAiBtn').addEventListener('click', generateContentWithAI);
+        document.getElementById('cancelAiGenerate').addEventListener('click', closeAiGenerateModal);
+        document.getElementById('closeAiGenerateModal').addEventListener('click', closeAiGenerateModal);
+        document.getElementById('nextContentBtn').addEventListener('click', showNextContent);
+        document.getElementById('startExamBtn').addEventListener('click', startExam);
+
+        document.querySelectorAll('.content-type-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchContentType(this.getAttribute('data-type'));
+            });
+        });
+
+        function openCreateEssayModal() {
+            if (isExamMode && !examStarted) {
+                showNotification('Chưa thể tạo nội dung khi chưa bắt đầu thi!', 'warning');
+                return;
+            }
+            document.getElementById('createEssayModal').classList.add('active');
+            document.getElementById('essayQuestion').value = '';
+            document.getElementById('essayCorrectAnswer').value = '';
+            document.getElementById('essayPoints').value = '1';
+            document.getElementById('essayDifficulty').value = 'medium';
+            document.getElementById('saveEssayBtn').onclick = saveEssay;
+        }
+        function closeCreateEssayModal() {
+            document.getElementById('createEssayModal').classList.remove('active');
+        }
+        function openCreateMcqModal() {
+            if (isExamMode && !examStarted) {
+                showNotification('Chưa thể tạo nội dung khi chưa bắt đầu thi!', 'warning');
+                return;
+            }
+            document.getElementById('createMcqModal').classList.add('active');
+            document.getElementById('mcqQuestion').value = '';
+            document.getElementById('mcqPoints').value = '1';
+            document.getElementById('mcqDifficulty').value = 'medium';
+            document.getElementById('saveMcqBtn').onclick = saveMcq;
+            initializeMcqOptions();
+        }
+        function closeCreateMcqModal() {
+            document.getElementById('createMcqModal').classList.remove('active');
+        }
+        function openAiGenerateModal() {
+            if (isExamMode && !examStarted) {
+                showNotification('Chưa thể tạo nội dung khi chưa bắt đầu thi!', 'warning');
+                return;
+            }
+            document.getElementById('aiGenerateModal').classList.add('active');
+            document.getElementById('aiTopic').value = '';
+            document.getElementById('aiQuantity').value = '5';
+            document.getElementById('aiLoading').style.display = 'none';
+        }
+        function closeAiGenerateModal() {
+            document.getElementById('aiGenerateModal').classList.remove('active');
+        }
+
+        function initializeMcqOptions() {
+            const list = document.getElementById('mcqOptionsList');
+            list.innerHTML = '';
+            for (let i = 0; i < 4; i++) addMcqOption();
+        }
+        function addMcqOption() {
+            const list = document.getElementById('mcqOptionsList');
+            const idx = list.children.length;
+            const div = document.createElement('div');
+            div.className = 'option-input-group';
+            div.innerHTML = `
+                <input type="checkbox" class="mcq-correct-checkbox">
+                <input type="text" placeholder="Lựa chọn ${idx + 1}">
+                <button type="button" class="remove-option-btn" onclick="removeMcqOption(this)"><i class="fas fa-minus"></i></button>`;
+            list.appendChild(div);
+        }
+        window.removeMcqOption = function(btn) {
+            const list = document.getElementById('mcqOptionsList');
+            if (list.children.length > 2) btn.parentElement.remove();
+            else showNotification('Cần ít nhất 2 lựa chọn!', 'warning');
+        };
+
+        function saveEssay() {
+            const question = document.getElementById('essayQuestion').value.trim();
+            const correctAnswer = document.getElementById('essayCorrectAnswer').value.trim();
+            const points = parseInt(document.getElementById('essayPoints').value) || 1;
+            const difficulty = document.getElementById('essayDifficulty').value;
+            if (!question || !correctAnswer) {
+                showNotification('Vui lòng nhập câu hỏi và đáp án', 'warning');
+                return;
+            }
+            const answers = correctAnswer.split('\n').map(a => a.trim()).filter(a => a);
+            if (!answers.length) {
+                showNotification('Cần ít nhất 1 đáp án', 'warning');
+                return;
+            }
+            if (!currentRoomId) {
+                showNotification('Không tìm thấy phòng', 'error');
+                return;
+            }
+            const btn = document.getElementById('saveEssayBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            db.collection('rooms').doc(currentRoomId).collection('contents').add({
+                type: 'essay',
+                question,
+                correctAnswers: answers,
+                points,
+                difficulty,
+                createdBy: currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                showNotification('Đã tạo câu hỏi tự luận!', 'success');
+                closeCreateEssayModal();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi tạo câu hỏi', 'error');
+            }).finally(() => {
+                btn.innerHTML = 'Tạo câu hỏi';
+                btn.disabled = false;
+            });
+        }
+
+        function saveMcq() {
+            const question = document.getElementById('mcqQuestion').value.trim();
+            const points = parseInt(document.getElementById('mcqPoints').value) || 1;
+            const difficulty = document.getElementById('mcqDifficulty').value;
+            const options = [];
+            let hasCorrect = false;
+            document.querySelectorAll('#mcqOptionsList .option-input-group').forEach(group => {
+                const text = group.querySelector('input[type="text"]')?.value.trim();
+                const correct = group.querySelector('input[type="checkbox"]')?.checked;
+                if (text) {
+                    options.push({ text, correct: !!correct });
+                    if (correct) hasCorrect = true;
+                }
+            });
+            if (!question) { showNotification('Vui lòng nhập câu hỏi', 'warning'); return; }
+            if (options.length < 2) { showNotification('Cần ít nhất 2 lựa chọn', 'warning'); return; }
+            if (!hasCorrect) { showNotification('Cần chọn ít nhất 1 đáp án đúng', 'warning'); return; }
+            if (!currentRoomId) { showNotification('Không tìm thấy phòng', 'error'); return; }
+            const btn = document.getElementById('saveMcqBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            db.collection('rooms').doc(currentRoomId).collection('contents').add({
+                type: 'mcq',
+                question,
+                options,
+                points,
+                difficulty,
+                createdBy: currentUser.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                showNotification('Đã tạo câu hỏi trắc nghiệm!', 'success');
+                closeCreateMcqModal();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi tạo câu hỏi', 'error');
+            }).finally(() => {
+                btn.innerHTML = 'Tạo câu hỏi';
+                btn.disabled = false;
+            });
+        }
+
+        function submitEssayAnswer() {
+            if (hasAnsweredCurrentContent) {
+                showNotification('Bạn đã trả lời rồi!', 'warning');
+                return;
+            }
+            const answer = document.getElementById('essayAnswerInput').value.trim().toLowerCase();
+            if (!answer) {
+                showNotification('Vui lòng nhập câu trả lời', 'warning');
+                return;
+            }
+            if (!roomContents.length || currentContentIndex >= roomContents.length) return;
+            const content = roomContents[currentContentIndex];
+            if (content.type !== 'essay') return;
+            const correctAnswers = content.correctAnswers || [];
+            const points = content.points || 1;
+            let isCorrect = false;
+            const norm = answer.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '').trim();
+            for (const ca of correctAnswers) {
+                const nca = ca.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '').trim();
+                if (norm === nca) { isCorrect = true; break; }
+            }
+            const feedback = document.getElementById('essayAnswerFeedback');
+            if (isCorrect) {
+                feedback.textContent = `🎉 Đúng! +${points} điểm`;
+                feedback.className = 'answer-feedback answer-correct';
+                updateUserScore(points);
+                saveSubmission(content.id, content, answer, true, points);
+            } else {
+                feedback.textContent = `❌ Sai! Đáp án có thể là: ${correctAnswers.join(' / ')}`;
+                feedback.className = 'answer-feedback answer-incorrect';
+                saveSubmission(content.id, content, answer, false, 0);
+            }
+            feedback.style.display = 'block';
+            hasAnsweredCurrentContent = true;
+            document.getElementById('submitEssayAnswerBtn').disabled = true;
+            document.getElementById('essayAnswerInput').disabled = true;
+        }
+
+        function submitMcqAnswer() {
+            if (hasAnsweredCurrentContent) {
+                showNotification('Bạn đã trả lời rồi!', 'warning');
+                return;
+            }
+            const selected = document.querySelector('input[name="mcq_option"]:checked');
+            if (!selected) {
+                showNotification('Vui lòng chọn đáp án', 'warning');
+                return;
+            }
+            if (!roomContents.length || currentContentIndex >= roomContents.length) return;
+            const content = roomContents[currentContentIndex];
+            if (content.type !== 'mcq') return;
+            const selectedAnswer = selected.value;
+            const options = content.options || [];
+            const points = content.points || 1;
+            let correctAnswer = '';
+            for (const opt of options) {
+                if (opt.correct) { correctAnswer = opt.text; break; }
+            }
+            const isCorrect = selectedAnswer === correctAnswer;
+            const feedback = document.getElementById('mcqAnswerFeedback');
+            if (isCorrect) {
+                feedback.textContent = `🎉 Đúng! +${points} điểm`;
+                feedback.className = 'answer-feedback answer-correct';
+                updateUserScore(points);
+                saveSubmission(content.id, content, selectedAnswer, true, points);
+            } else {
+                feedback.textContent = `❌ Sai! Đáp án đúng: ${correctAnswer}`;
+                feedback.className = 'answer-feedback answer-incorrect';
+                saveSubmission(content.id, content, selectedAnswer, false, 0);
+            }
+            feedback.style.display = 'block';
+            hasAnsweredCurrentContent = true;
+            document.getElementById('submitMcqAnswerBtn').disabled = true;
+            document.querySelectorAll('.mcq-option').forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt.querySelector('input').value === correctAnswer) {
+                    opt.style.backgroundColor = 'rgba(16,185,129,0.12)';
+                    opt.style.borderColor = '#10b981';
+                }
+            });
+        }
+
+        function updateUserScore(points) {
+            if (!currentRoomId || !currentUser) return;
+            db.collection('rooms').doc(currentRoomId).collection('participants').doc(currentUser.uid).get()
+            .then(doc => {
+                if (doc.exists) {
+                    const cur = doc.data().score || 0;
+                    return db.collection('rooms').doc(currentRoomId).collection('participants').doc(currentUser.uid).update({
+                        score: cur + points
+                    });
+                }
+            }).catch(err => console.error(err));
+        }
+
+        function showNextContent() {
+            if (!roomContents.length) {
+                showNotification('Không có nội dung', 'warning');
+                return;
+            }
+            currentContentIndex = (currentContentIndex + 1) % roomContents.length;
+            showContent(roomContents[currentContentIndex]);
+            resetAnswerControls();
+            hasAnsweredCurrentContent = false;
+        }
+
+        function updateContentControls() {
+            const btns = [
+                document.getElementById('createEssayBtn'),
+                document.getElementById('createMcqBtn'),
+                document.getElementById('aiGenerateBtn')
+            ];
+            const show = isTeacher && !(isExamMode && !examStarted);
+            btns.forEach(b => b.style.display = show ? 'flex' : 'none');
+        }
+
+        // ============================================================
+        // AI GENERATE
+        // ============================================================
+        async function generateContentWithAI() {
+            const topic = document.getElementById('aiTopic').value.trim();
+            const contentType = document.getElementById('aiContentType').value;
+            const quantity = parseInt(document.getElementById('aiQuantity').value) || 5;
+            const difficulty = document.getElementById('aiDifficulty').value;
+            if (!topic) {
+                showNotification('Vui lòng nhập chủ đề / tên bài', 'warning');
+                return;
+            }
+            document.getElementById('aiLoading').style.display = 'block';
+            document.getElementById('generateWithAiBtn').disabled = true;
+            try {
+                const API_KEY = getAPIKey();
+                let prompt = '';
+                if (contentType === 'essay') {
+                    prompt = `Tạo ${quantity} câu hỏi tự luận về chủ đề "${topic}" mức độ ${difficulty} cho học sinh THCS môn Lịch sử (sách Kết nối tri thức).
+Mỗi câu trả về JSON array:
+[
+  {
+    "question": "câu hỏi",
+    "correctAnswers": ["đáp án 1", "đáp án 2"],
+    "points": 1,
+    "difficulty": "${difficulty}"
+  }
+]
+Chỉ trả về JSON, không thêm text.`;
+                } else {
+                    prompt = `Tạo ${quantity} câu hỏi trắc nghiệm (4 lựa chọn, 1 đáp án đúng) về chủ đề "${topic}" mức độ ${difficulty} cho học sinh THCS môn Lịch sử.
+Mỗi câu trả về JSON array:
+[
+  {
+    "question": "câu hỏi",
+    "options": [
+      {"text": "A", "correct": false},
+      {"text": "B", "correct": true},
+      {"text": "C", "correct": false},
+      {"text": "D", "correct": false}
+    ],
+    "points": 1,
+    "difficulty": "${difficulty}"
+  }
+]
+Chỉ trả về JSON, không thêm text.`;
+                }
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + API_KEY
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-4.1-mini-2025-04-14',
+                        messages: [
+                            { role: 'system', content: 'Bạn là giáo viên THCS môn Lịch sử, chỉ trả về JSON hợp lệ.' },
+                            { role: 'user', content: prompt }
+                        ],
+                        max_tokens: 2500,
+                        temperature: 0.6
+                    })
+                });
+                if (!response.ok) throw new Error('API error ' + response.status);
+                const data = await response.json();
+                let content = data.choices[0].message.content;
+                content = content.replace(/```json/gi, '').replace(/```/g, '').trim();
+                const match = content.match(/\[[\s\S]*\]/);
+                if (!match) throw new Error('Không parse được JSON từ AI');
+                const items = JSON.parse(match[0]);
+                if (!Array.isArray(items) || !items.length) throw new Error('AI không tạo được câu hỏi');
+
+                pendingAiQuestions = items;
+                pendingAiContentType = contentType;
+                pendingAiTarget = currentAddingBankId ? 'bank' : 'room';
+
+                closeAiGenerateModal();
+                openAiReviewModal();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi AI: ' + err.message, 'error');
+            } finally {
+                document.getElementById('aiLoading').style.display = 'none';
+                document.getElementById('generateWithAiBtn').disabled = false;
+            }
+        }
+
+        function openAiReviewModal() {
+            const list = document.getElementById('aiReviewList');
+            list.innerHTML = '';
+            pendingAiQuestions.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'ai-review-item';
+                div.dataset.index = idx;
+
+                if (pendingAiContentType === 'essay') {
+                    const answers = (item.correctAnswers || []).join('\n');
+                    div.innerHTML = `
+                        <div class="ai-item-header">
+                            <span>Câu ${idx + 1} – Tự luận</span>
+                            <button class="remove-ai-item-btn" onclick="removePendingAiItem(${idx})"><i class="fas fa-trash"></i> Xóa</button>
+                        </div>
+                        <label>Câu hỏi</label>
+                        <textarea class="ai-q" rows="3">${escapeHtml(item.question || '')}</textarea>
+                        <label>Đáp án đúng (mỗi dòng 1 đáp án)</label>
+                        <textarea class="ai-answers" rows="3">${escapeHtml(answers)}</textarea>
+                        <div style="display:flex;gap:12px;margin-top:8px;">
+                            <div style="flex:1;">
+                                <label>Độ khó</label>
+                                <select class="ai-diff">
+                                    <option value="easy" ${item.difficulty==='easy'?'selected':''}>Dễ</option>
+                                    <option value="medium" ${item.difficulty==='medium'||!item.difficulty?'selected':''}>Trung bình</option>
+                                    <option value="hard" ${item.difficulty==='hard'?'selected':''}>Khó</option>
+                                </select>
+                            </div>
+                            <div style="width:100px;">
+                                <label>Điểm</label>
+                                <input type="number" class="ai-points" value="${item.points || 1}" min="1" max="10">
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    let optsHtml = '';
+                    const opts = item.options || [];
+                    for (let i = 0; i < Math.max(4, opts.length); i++) {
+                        const o = opts[i] || { text: '', correct: false };
+                        optsHtml += `
+                            <div class="ai-option-row">
+                                <input type="checkbox" class="ai-opt-correct" ${o.correct ? 'checked' : ''}>
+                                <input type="text" class="ai-opt-text" value="${escapeHtml(o.text || '')}" placeholder="Lựa chọn ${i+1}">
+                            </div>`;
+                    }
+                    div.innerHTML = `
+                        <div class="ai-item-header">
+                            <span>Câu ${idx + 1} – Trắc nghiệm</span>
+                            <button class="remove-ai-item-btn" onclick="removePendingAiItem(${idx})"><i class="fas fa-trash"></i> Xóa</button>
+                        </div>
+                        <label>Câu hỏi</label>
+                        <textarea class="ai-q" rows="2">${escapeHtml(item.question || '')}</textarea>
+                        <label>Các lựa chọn (đánh dấu đáp án đúng)</label>
+                        ${optsHtml}
+                        <div style="display:flex;gap:12px;margin-top:8px;">
+                            <div style="flex:1;">
+                                <label>Độ khó</label>
+                                <select class="ai-diff">
+                                    <option value="easy" ${item.difficulty==='easy'?'selected':''}>Dễ</option>
+                                    <option value="medium" ${item.difficulty==='medium'||!item.difficulty?'selected':''}>Trung bình</option>
+                                    <option value="hard" ${item.difficulty==='hard'?'selected':''}>Khó</option>
+                                </select>
+                            </div>
+                            <div style="width:100px;">
+                                <label>Điểm</label>
+                                <input type="number" class="ai-points" value="${item.points || 1}" min="1" max="10">
+                            </div>
+                        </div>
+                    `;
+                }
+                list.appendChild(div);
+            });
+            document.getElementById('aiReviewModal').classList.add('active');
+        }
+
+        window.removePendingAiItem = function(idx) {
+            pendingAiQuestions.splice(idx, 1);
+            openAiReviewModal();
+        };
+
+        document.getElementById('closeAiReviewModal').addEventListener('click', () => {
+            document.getElementById('aiReviewModal').classList.remove('active');
+            pendingAiQuestions = [];
+        });
+        document.getElementById('cancelAiReview').addEventListener('click', () => {
+            document.getElementById('aiReviewModal').classList.remove('active');
+            pendingAiQuestions = [];
+        });
+
+        document.getElementById('confirmSaveAiQuestions').addEventListener('click', async () => {
+            const items = [];
+            const reviewItems = document.querySelectorAll('#aiReviewList .ai-review-item');
+            reviewItems.forEach(div => {
+                const q = div.querySelector('.ai-q')?.value.trim();
+                if (!q) return;
+                const points = parseInt(div.querySelector('.ai-points')?.value) || 1;
+                const difficulty = div.querySelector('.ai-diff')?.value || 'medium';
+
+                if (pendingAiContentType === 'essay') {
+                    const ansText = div.querySelector('.ai-answers')?.value.trim() || '';
+                    const answers = ansText.split('\n').map(a => a.trim()).filter(a => a);
+                    if (answers.length === 0) return;
+                    items.push({
+                        type: 'essay',
+                        question: q,
+                        correctAnswers: answers,
+                        points,
+                        difficulty,
+                        aiGenerated: true
+                    });
+                } else {
+                    const options = [];
+                    let hasCorrect = false;
+                    div.querySelectorAll('.ai-option-row').forEach(row => {
+                        const text = row.querySelector('.ai-opt-text')?.value.trim();
+                        const correct = row.querySelector('.ai-opt-correct')?.checked;
+                        if (text) {
+                            options.push({ text, correct: !!correct });
+                            if (correct) hasCorrect = true;
+                        }
+                    });
+                    if (options.length < 2 || !hasCorrect) return;
+                    items.push({
+                        type: 'mcq',
+                        question: q,
+                        options,
+                        points,
+                        difficulty,
+                        aiGenerated: true
+                    });
+                }
+            });
+
+            if (items.length === 0) {
+                showNotification('Không còn câu hỏi hợp lệ để lưu', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('confirmSaveAiQuestions');
+            btn.innerHTML = '<div class="loading"></div> Đang lưu...';
+            btn.disabled = true;
+
+            try {
+                if (pendingAiTarget === 'bank' && currentAddingBankId) {
+                    await saveAiContentToBank(currentAddingBankId, pendingAiContentType, items);
+                } else if (currentRoomId) {
+                    let saved = 0;
+                    for (const item of items) {
+                        const payload = {
+                            type: item.type,
+                            question: item.question,
+                            points: item.points,
+                            difficulty: item.difficulty,
+                            createdBy: currentUser.uid,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            aiGenerated: true
+                        };
+                        if (item.type === 'essay') {
+                            payload.correctAnswers = item.correctAnswers;
+                        } else {
+                            payload.options = item.options;
+                        }
+                        await db.collection('rooms').doc(currentRoomId).collection('contents').add(payload);
+                        saved++;
+                    }
+                    showNotification(`Đã lưu ${saved} câu hỏi AI vào phòng!`, 'success');
+                } else {
+                    showNotification('Không có phòng hoặc ngân hàng để lưu', 'error');
+                }
+                document.getElementById('aiReviewModal').classList.remove('active');
+                pendingAiQuestions = [];
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi lưu: ' + err.message, 'error');
+            } finally {
+                btn.innerHTML = '<i class="fas fa-check"></i> Xác nhận & Lưu đề';
+                btn.disabled = false;
+            }
+        });
+
+        async function saveAiContentToBank(bankId, contentType, items) {
+            const bankRef = db.collection('questionBanks').doc(bankId);
+            const doc = await bankRef.get();
+            if (!doc.exists) throw new Error('Không tìm thấy đề');
+            const bank = doc.data();
+            const contents = bank.contents || [];
+            for (const item of items) {
+                const c = {
+                    type: contentType,
+                    question: item.question,
+                    points: item.points || 1,
+                    difficulty: item.difficulty || 'medium',
+                    createdBy: currentUser.uid,
+                    createdAt: Date.now(),
+                    aiGenerated: true
+                };
+                if (contentType === 'essay') c.correctAnswers = item.correctAnswers || [];
+                else c.options = item.options || [];
+                contents.push(c);
+            }
+            await bankRef.update({
+                contents,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            showNotification(`Đã thêm ${items.length} câu hỏi AI vào đề!`, 'success');
+            openBankManagerModal();
+            loadBankList();
+        }
+
+        // ============================================================
+        // QUESTION BANKS
+        // ============================================================
+        document.getElementById('manageBankBtn').addEventListener('click', openBankManagerModal);
+        document.getElementById('homeManageBankBtn').addEventListener('click', openBankManagerModal);
+        document.getElementById('addFromBankBtn').addEventListener('click', openAddBankModal);
+        document.getElementById('createBankBtn').addEventListener('click', createNewBank);
+        document.getElementById('closeBankManagerModal').addEventListener('click', closeBankManagerModal);
+        document.getElementById('closeAddBankModal').addEventListener('click', closeAddBankModal);
+        document.getElementById('closeViewBankModal').addEventListener('click', () => document.getElementById('viewBankModal').classList.remove('active'));
+        document.getElementById('closeEditBankModal').addEventListener('click', () => document.getElementById('editBankModal').classList.remove('active'));
+        document.getElementById('cancelEditBank').addEventListener('click', () => document.getElementById('editBankModal').classList.remove('active'));
+        document.getElementById('saveEditBankBtn').addEventListener('click', saveBankEdit);
+        document.getElementById('selectBankForRoomBtn').addEventListener('click', openHomeBankModal);
+        document.getElementById('clearSelectedBankBtn').addEventListener('click', clearSelectedBank);
+        document.getElementById('closeHomeBankModal').addEventListener('click', closeHomeBankModal);
+        document.getElementById('showAddContentButtonsBtn').addEventListener('click', () => {
+            document.getElementById('bankContentButtons').style.display = 'flex';
+            document.getElementById('showAddContentButtonsBtn').style.display = 'none';
+        });
+        document.getElementById('bankHideContentButtonsBtn').addEventListener('click', () => {
+            document.getElementById('bankContentButtons').style.display = 'none';
+            document.getElementById('showAddContentButtonsBtn').style.display = 'block';
+        });
+        document.getElementById('bankCreateEssayBtn').addEventListener('click', () => openBankCreateModal('essay'));
+        document.getElementById('bankCreateMcqBtn').addEventListener('click', () => openBankCreateModal('mcq'));
+
+        function openBankManagerModal() {
+            if (currentUserProfile?.role !== 'teacher' && currentUserProfile?.role !== 'admin') {
+                showNotification('Chỉ giáo viên/admin quản lý ngân hàng đề', 'warning');
+                return;
+            }
+            document.getElementById('bankManagerModal').classList.add('active');
+            loadBankList();
+            document.getElementById('bankContentButtons').style.display = 'none';
+            document.getElementById('showAddContentButtonsBtn').style.display = 'block';
+            document.getElementById('bankSelectedInfo').style.display = 'none';
+        }
+        function closeBankManagerModal() {
+            document.getElementById('bankManagerModal').classList.remove('active');
+            currentAddingBankId = null;
+        }
+        function openAddBankModal() {
+            if (!isTeacher) {
+                showNotification('Chỉ giáo viên/admin mới thêm đề', 'warning');
+                return;
+            }
+            document.getElementById('addBankModal').classList.add('active');
+            loadAddBankList();
+        }
+        function closeAddBankModal() {
+            document.getElementById('addBankModal').classList.remove('active');
+        }
+        function openHomeBankModal() {
+            document.getElementById('homeBankModal').classList.add('active');
+            loadHomeBankList();
+        }
+        function closeHomeBankModal() {
+            document.getElementById('homeBankModal').classList.remove('active');
+        }
+
+        function loadBankList() {
+            const list = document.getElementById('bankList');
+            list.innerHTML = '<div style="text-align:center;padding:20px;">Đang tải...</div>';
+            db.collection('questionBanks').where('teacherId', '==', currentUser.uid).get()
+            .then(snapshot => {
+                if (snapshot.empty) {
+                    list.innerHTML = `<div style="text-align:center;padding:40px;color:#94a3b8;"><i class="fas fa-database" style="font-size:2.5rem;margin-bottom:8px;"></i><p>Chưa có đề nào</p></div>`;
+                    return;
+                }
+                const banks = [];
+                snapshot.forEach(doc => banks.push({ id: doc.id, ...doc.data() }));
+                banks.sort((a, b) => {
+                    const ta = a.createdAt ? a.createdAt.toDate().getTime() : 0;
+                    const tb = b.createdAt ? b.createdAt.toDate().getTime() : 0;
+                    return tb - ta;
+                });
+                let html = '';
+                banks.forEach(bank => {
+                    const cnt = bank.contents ? bank.contents.length : 0;
+                    const created = bank.createdAt ? new Date(bank.createdAt.toDate()).toLocaleDateString('vi-VN') : 'N/A';
+                    html += `
+                        <div class="bank-item">
+                            <div class="bank-item-header">
+                                <div>
+                                    <div class="bank-item-name"><i class="fas fa-folder-open"></i> ${escapeHtml(bank.name)}</div>
+                                    <div class="bank-item-meta">${cnt} nội dung • ${created}</div>
+                                </div>
+                                <div class="bank-item-actions">
+                                    <button class="bank-view-btn" onclick="viewBankDetails('${bank.id}','${escapeHtml(bank.name)}')"><i class="fas fa-eye"></i></button>
+                                    <button class="bank-edit-btn" onclick="editBank('${bank.id}','${escapeHtml(bank.name)}')"><i class="fas fa-edit"></i></button>
+                                    <button class="bank-delete-btn" onclick="deleteBank('${bank.id}')"><i class="fas fa-trash"></i></button>
+                                    <button class="bank-add-btn" onclick="setBankForAdding('${bank.id}','${escapeHtml(bank.name)}')"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="bank-item-preview">${getBankPreview(bank.contents)}</div>
+                        </div>`;
+                });
+                list.innerHTML = html;
+            }).catch(err => {
+                console.error(err);
+                list.innerHTML = '<div style="text-align:center;padding:20px;color:#ef4444;">Lỗi tải dữ liệu</div>';
+            });
+        }
+
+        function setBankForAdding(bankId, bankName) {
+            currentAddingBankId = bankId;
+            document.getElementById('bankTargetName').textContent = bankName;
+            document.getElementById('bankSelectedInfo').style.display = 'block';
+            document.getElementById('bankContentButtons').style.display = 'flex';
+            document.getElementById('showAddContentButtonsBtn').style.display = 'none';
+            showNotification(`Đã chọn đề "${bankName}" để thêm nội dung`, 'success');
+        }
+
+        function openBankCreateModal(type) {
+            if (!currentAddingBankId) {
+                showNotification('Hãy chọn đề trước', 'warning');
+                return;
+            }
+            document.getElementById('bankManagerModal').classList.remove('active');
+            if (type === 'essay') {
+                document.getElementById('createEssayModal').classList.add('active');
+                document.getElementById('essayQuestion').value = '';
+                document.getElementById('essayCorrectAnswer').value = '';
+                document.getElementById('essayPoints').value = '1';
+                document.getElementById('essayDifficulty').value = 'medium';
+                document.getElementById('saveEssayBtn').onclick = saveEssayToBank;
+            } else {
+                document.getElementById('createMcqModal').classList.add('active');
+                document.getElementById('mcqQuestion').value = '';
+                document.getElementById('mcqPoints').value = '1';
+                document.getElementById('mcqDifficulty').value = 'medium';
+                initializeMcqOptions();
+                document.getElementById('saveMcqBtn').onclick = saveMcqToBank;
+            }
+        }
+
+        async function saveEssayToBank() {
+            const question = document.getElementById('essayQuestion').value.trim();
+            const correctAnswer = document.getElementById('essayCorrectAnswer').value.trim();
+            const points = parseInt(document.getElementById('essayPoints').value) || 1;
+            const difficulty = document.getElementById('essayDifficulty').value;
+            if (!question || !correctAnswer) { showNotification('Nhập đầy đủ', 'warning'); return; }
+            const answers = correctAnswer.split('\n').map(a => a.trim()).filter(a => a);
+            const btn = document.getElementById('saveEssayBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            try {
+                const bankRef = db.collection('questionBanks').doc(currentAddingBankId);
+                const doc = await bankRef.get();
+                const contents = (doc.data().contents || []);
+                contents.push({
+                    type: 'essay', question, correctAnswers: answers, points, difficulty,
+                    createdBy: currentUser.uid, createdAt: Date.now()
+                });
+                await bankRef.update({ contents, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                showNotification('Đã thêm câu tự luận vào đề!', 'success');
+                closeCreateEssayModal();
+                openBankManagerModal();
+                loadBankList();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi: ' + err.message, 'error');
+            } finally {
+                btn.innerHTML = 'Tạo câu hỏi';
+                btn.disabled = false;
+            }
+        }
+
+        async function saveMcqToBank() {
+            const question = document.getElementById('mcqQuestion').value.trim();
+            const points = parseInt(document.getElementById('mcqPoints').value) || 1;
+            const difficulty = document.getElementById('mcqDifficulty').value;
+            const options = [];
+            let hasCorrect = false;
+            document.querySelectorAll('#mcqOptionsList .option-input-group').forEach(g => {
+                const text = g.querySelector('input[type="text"]')?.value.trim();
+                const correct = g.querySelector('input[type="checkbox"]')?.checked;
+                if (text) { options.push({ text, correct: !!correct }); if (correct) hasCorrect = true; }
+            });
+            if (!question || options.length < 2 || !hasCorrect) {
+                showNotification('Kiểm tra lại câu hỏi và đáp án', 'warning');
+                return;
+            }
+            const btn = document.getElementById('saveMcqBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            try {
+                const bankRef = db.collection('questionBanks').doc(currentAddingBankId);
+                const doc = await bankRef.get();
+                const contents = (doc.data().contents || []);
+                contents.push({
+                    type: 'mcq', question, options, points, difficulty,
+                    createdBy: currentUser.uid, createdAt: Date.now()
+                });
+                await bankRef.update({ contents, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                showNotification('Đã thêm câu trắc nghiệm vào đề!', 'success');
+                closeCreateMcqModal();
+                openBankManagerModal();
+                loadBankList();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi: ' + err.message, 'error');
+            } finally {
+                btn.innerHTML = 'Tạo câu hỏi';
+                btn.disabled = false;
+            }
+        }
+
+        function getBankPreview(contents) {
+            if (!contents || !contents.length) return 'Chưa có nội dung';
+            const previews = contents.slice(0, 3).map(c => {
+                if (c.type === 'essay') return `✍️ ${c.question.substring(0, 45)}...`;
+                if (c.type === 'mcq') return `☑️ ${c.question.substring(0, 45)}...`;
+                return 'Nội dung';
+            });
+            if (contents.length > 3) previews.push(`... và ${contents.length - 3} nội dung khác`);
+            return previews.join('<br>');
+        }
+
+        function loadAddBankList() {
+            const list = document.getElementById('addBankList');
+            list.innerHTML = '<div style="text-align:center;padding:20px;">Đang tải...</div>';
+            db.collection('questionBanks').where('teacherId', '==', currentUser.uid).get()
+            .then(snapshot => {
+                if (snapshot.empty) {
+                    list.innerHTML = `<div style="text-align:center;padding:40px;color:#94a3b8;"><p>Chưa có đề</p></div>`;
+                    return;
+                }
+                const banks = [];
+                snapshot.forEach(doc => banks.push({ id: doc.id, ...doc.data() }));
+                let html = '';
+                banks.forEach(bank => {
+                    const cnt = bank.contents ? bank.contents.length : 0;
+                    html += `
+                        <div class="bank-item">
+                            <div class="bank-item-header">
+                                <div>
+                                    <div class="bank-item-name"><i class="fas fa-folder-open"></i> ${escapeHtml(bank.name)}</div>
+                                    <div class="bank-item-meta">${cnt} nội dung</div>
+                                </div>
+                                <div class="bank-item-actions">
+                                    <button class="bank-add-btn" onclick="addBankToRoom('${bank.id}','${escapeHtml(bank.name)}')"><i class="fas fa-plus-circle"></i> Thêm vào phòng</button>
+                                </div>
+                            </div>
+                            <div class="bank-item-preview">${getBankPreview(bank.contents)}</div>
+                        </div>`;
+                });
+                list.innerHTML = html;
+            });
+        }
+
+        function createNewBank() {
+            const name = document.getElementById('newBankName').value.trim();
+            if (!name) { showNotification('Nhập tên đề', 'warning'); return; }
+            const btn = document.getElementById('createBankBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            db.collection('questionBanks').add({
+                name,
+                teacherId: currentUser.uid,
+                teacherName: currentUserProfile.name,
+                contents: [],
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                showNotification('Đã tạo đề mới!', 'success');
+                document.getElementById('newBankName').value = '';
+                loadBankList();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi tạo đề', 'error');
+            }).finally(() => {
+                btn.innerHTML = 'Tạo đề';
+                btn.disabled = false;
+            });
+        }
+
+        window.viewBankDetails = function(bankId, bankName) {
+            document.getElementById('viewBankName').textContent = bankName;
+            const view = document.getElementById('viewBankContent');
+            view.innerHTML = '<div style="text-align:center;padding:20px;">Đang tải...</div>';
+            db.collection('questionBanks').doc(bankId).get().then(doc => {
+                if (!doc.exists) {
+                    view.innerHTML = '<div style="text-align:center;padding:20px;color:#ef4444;">Không tìm thấy</div>';
+                    return;
+                }
+                const contents = doc.data().contents || [];
+                if (!contents.length) {
+                    view.innerHTML = '<div style="text-align:center;padding:40px;color:#94a3b8;">Chưa có nội dung</div>';
+                } else {
+                    let html = '';
+                    contents.forEach((c, i) => {
+                        html += `
+                            <div style="background:#f8fafc;border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid #f59e0b;">
+                                <div style="font-weight:700;color:#d97706;margin-bottom:6px;">
+                                    ${i + 1}. ${c.type === 'essay' ? '✍️ Tự luận' : '☑️ Trắc nghiệm'}
+                                    ${c.difficulty ? `<span class="difficulty-badge diff-${c.difficulty}">${c.difficulty}</span>` : ''}
+                                </div>
+                                ${renderContentPreview(c)}
+                            </div>`;
+                    });
+                    view.innerHTML = html;
+                }
+                document.getElementById('viewBankModal').classList.add('active');
+            });
+        };
+
+        window.editBank = function(bankId, bankName) {
+            document.getElementById('editBankName').textContent = bankName;
+            document.getElementById('editBankTitle').value = bankName;
+            document.getElementById('editBankModal').dataset.bankId = bankId;
+            const list = document.getElementById('editBankContentsList');
+            list.innerHTML = '<div style="text-align:center;padding:20px;">Đang tải...</div>';
+            db.collection('questionBanks').doc(bankId).get().then(doc => {
+                if (!doc.exists) {
+                    list.innerHTML = '<div style="text-align:center;padding:20px;color:#ef4444;">Không tìm thấy</div>';
+                    return;
+                }
+                const contents = doc.data().contents || [];
+                if (!contents.length) {
+                    list.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;">Chưa có nội dung</div>';
+                } else {
+                    let html = '';
+                    contents.forEach((c, i) => {
+                        html += `
+                            <div style="background:#f8fafc;border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid #f59e0b;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                    <div style="font-weight:700;color:#d97706;">
+                                        ${i + 1}. ${c.type === 'essay' ? '✍️' : '☑️'} ${c.type === 'essay' ? 'Tự luận' : 'Trắc nghiệm'}
+                                    </div>
+                                    <button class="remove-option-btn" onclick="removeContentFromBank(${i})" style="padding:4px 8px;"><i class="fas fa-trash"></i></button>
+                                </div>
+                                ${renderContentPreview(c)}
+                            </div>`;
+                    });
+                    list.innerHTML = html;
+                }
+                document.getElementById('editBankModal').classList.add('active');
+            });
+        };
+
+        window.removeContentFromBank = function(index) {
+            if (!confirm('Xóa nội dung này khỏi đề?')) return;
+            const bankId = document.getElementById('editBankModal').dataset.bankId;
+            db.collection('questionBanks').doc(bankId).get().then(doc => {
+                const contents = doc.data().contents || [];
+                contents.splice(index, 1);
+                return db.collection('questionBanks').doc(bankId).update({
+                    contents,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            }).then(() => {
+                showNotification('Đã xóa nội dung', 'success');
+                editBank(bankId, document.getElementById('editBankName').textContent);
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi xóa', 'error');
+            });
+        };
+
+        function saveBankEdit() {
+            const bankId = document.getElementById('editBankModal').dataset.bankId;
+            const newName = document.getElementById('editBankTitle').value.trim();
+            if (!newName) { showNotification('Nhập tên đề', 'warning'); return; }
+            const btn = document.getElementById('saveEditBankBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            db.collection('questionBanks').doc(bankId).update({
+                name: newName,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                showNotification('Đã lưu!', 'success');
+                document.getElementById('editBankModal').classList.remove('active');
+                loadBankList();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi lưu', 'error');
+            }).finally(() => {
+                btn.innerHTML = 'Lưu thay đổi';
+                btn.disabled = false;
+            });
+        }
+
+        window.deleteBank = function(bankId) {
+            if (!confirm('Xóa đề này? Không thể hoàn tác!')) return;
+            db.collection('questionBanks').doc(bankId).delete()
+            .then(() => {
+                showNotification('Đã xóa đề', 'success');
+                loadBankList();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi xóa đề', 'error');
+            });
+        };
+
+        window.addBankToRoom = function(bankId, bankName) {
+            if (!currentRoomId) { showNotification('Không tìm thấy phòng', 'error'); return; }
+            if (!confirm(`Thêm đề "${bankName}" vào phòng hiện tại?`)) return;
+            db.collection('questionBanks').doc(bankId).get().then(doc => {
+                if (!doc.exists) throw new Error('Không tìm thấy đề');
+                const contents = doc.data().contents || [];
+                if (!contents.length) {
+                    showNotification('Đề trống', 'warning');
+                    return;
+                }
+                const batch = db.batch();
+                const col = db.collection('rooms').doc(currentRoomId).collection('contents');
+                contents.forEach(c => {
+                    const ref = col.doc();
+                    const copy = { ...c };
+                    delete copy.createdAt;
+                    batch.set(ref, {
+                        ...copy,
+                        createdBy: currentUser.uid,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        fromBank: true,
+                        fromBankId: bankId,
+                        fromBankName: bankName
+                    });
+                });
+                return batch.commit();
+            }).then(() => {
+                showNotification(`Đã thêm đề "${bankName}" vào phòng!`, 'success');
+                closeAddBankModal();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi thêm đề', 'error');
+            });
+        };
+
+        function loadHomeBankList() {
+            const list = document.getElementById('homeBankList');
+            list.innerHTML = '<div style="text-align:center;padding:20px;">Đang tải...</div>';
+            db.collection('questionBanks').where('teacherId', '==', currentUser.uid).get()
+            .then(snapshot => {
+                if (snapshot.empty) {
+                    list.innerHTML = `<div style="text-align:center;padding:40px;color:#94a3b8;"><p>Chưa có đề</p></div>`;
+                    return;
+                }
+                const banks = [];
+                snapshot.forEach(doc => banks.push({ id: doc.id, ...doc.data() }));
+                let html = '';
+                banks.forEach(bank => {
+                    const cnt = bank.contents ? bank.contents.length : 0;
+                    html += `
+                        <div class="bank-item">
+                            <div class="bank-item-header">
+                                <div>
+                                    <div class="bank-item-name"><i class="fas fa-folder-open"></i> ${escapeHtml(bank.name)}</div>
+                                    <div class="bank-item-meta">${cnt} nội dung</div>
+                                </div>
+                                <div class="bank-item-actions">
+                                    <button class="bank-add-btn" onclick="selectBankForRoom('${bank.id}','${escapeHtml(bank.name)}')"><i class="fas fa-check-circle"></i> Chọn</button>
+                                </div>
+                            </div>
+                            <div class="bank-item-preview">${getBankPreview(bank.contents)}</div>
+                        </div>`;
+                });
+                list.innerHTML = html;
+            });
+        }
+
+        window.selectBankForRoom = function(bankId, bankName) {
+            db.collection('questionBanks').doc(bankId).get().then(doc => {
+                if (!doc.exists) { showNotification('Không tìm thấy đề', 'error'); return; }
+                const contents = doc.data().contents || [];
+                if (!contents.length) {
+                    showNotification('Đề trống, hãy thêm nội dung trước', 'warning');
+                    return;
+                }
+                selectedBankForRoom = { id: bankId, name: bankName, contents };
+                document.getElementById('selectedBankName').textContent = bankName;
+                document.getElementById('selectedBankDisplay').style.display = 'flex';
+                closeHomeBankModal();
+                showNotification(`Đã chọn đề "${bankName}"`, 'success');
+            });
+        };
+
+        function clearSelectedBank() {
+            selectedBankForRoom = null;
+            document.getElementById('selectedBankDisplay').style.display = 'none';
+            document.getElementById('selectedBankName').textContent = '';
+            showNotification('Đã bỏ chọn đề', 'info');
+        }
+
+        function startExam() {
+            if (!isTeacher || !currentRoomId) return;
+            const btn = document.getElementById('startExamBtn');
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            const roomRef = db.collection('rooms').doc(currentRoomId);
+            roomRef.get().then(doc => {
+                if (!doc.exists) return;
+                const data = doc.data();
+                if (!data.examMode) return;
+                const batch = db.batch();
+                batch.update(roomRef, {
+                    examStarted: true,
+                    examStartTime: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                const examContents = data.examContents || [];
+                if (examContents.length) {
+                    const col = roomRef.collection('contents');
+                    examContents.forEach(c => {
+                        const ref = col.doc();
+                        const copy = { ...c };
+                        delete copy.createdAt;
+                        batch.set(ref, {
+                            ...copy,
+                            createdBy: currentUser.uid,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            fromBank: true,
+                            fromBankId: data.selectedBankId,
+                            fromBankName: data.selectedBankName
+                        });
+                    });
+                }
+                return batch.commit();
+            }).then(() => {
+                const duration = 45;
+                const newEnd = new Date(Date.now() + duration * 60000);
+                endTime = newEnd;
+                return db.collection('rooms').doc(currentRoomId).update({
+                    endTime: firebase.firestore.Timestamp.fromDate(newEnd)
+                });
+            }).then(() => {
+                showNotification('Đã bắt đầu thi!', 'success');
+                btn.style.display = 'none';
+                startRoomTimer();
+                loadContents();
+            }).catch(err => {
+                console.error(err);
+                showNotification('Lỗi bắt đầu thi', 'error');
+                btn.innerHTML = '<i class="fas fa-play"></i> Bắt đầu thi';
+                btn.disabled = false;
+            });
+        }
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function renderContentPreview(c) {
+            if (c.type === 'essay') {
+                return `<div><strong>Câu hỏi:</strong> ${escapeHtml(c.question)}</div>
+                        <div><strong>Đáp án:</strong> ${(c.correctAnswers || []).join(' / ')}</div>
+                        <div><strong>Điểm:</strong> ${c.points || 1}</div>`;
+            }
+            if (c.type === 'mcq') {
+                const opts = c.options || [];
+                const correct = opts.filter(o => o.correct).map(o => o.text);
+                return `<div><strong>Câu hỏi:</strong> ${escapeHtml(c.question)}</div>
+                        <div><strong>Lựa chọn:</strong> ${opts.map(o => o.text).join(' | ')}</div>
+                        <div><strong>Đáp án đúng:</strong> ${correct.join(', ')}</div>
+                        <div><strong>Điểm:</strong> ${c.points || 1}</div>`;
+            }
+            return '';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function showNotification(msg, type) {
+            const n = document.getElementById('notification');
+            n.textContent = msg;
+            n.className = `notification ${type}`;
+            setTimeout(() => n.classList.add('show'), 10);
+            setTimeout(() => n.classList.remove('show'), 4000);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (currentRoomId && currentUser) {
+                db.collection('rooms').doc(currentRoomId).collection('participants').doc(currentUser.uid).delete().catch(() => {});
+            }
+            leaveWebRTC();
+        });
+    </script>
+</body>
+</html>
