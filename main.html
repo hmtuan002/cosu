@@ -1,1 +1,987 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOHA – Trang chính Lịch sử</title>
+    <link rel="icon" type="image/svg+xml" href="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --primary-light: #fbbf24;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --teal: #14b8a6;
+            --indigo: #6366f1;
+            --pink: #ec4899;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --glass: rgba(255,255,255,0.78);
+            --glass-border: rgba(255,255,255,0.35);
+            --shadow: 0 8px 32px rgba(0,0,0,0.12);
+            --shadow-lg: 0 25px 60px rgba(0,0,0,0.2);
+        }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 40%, #334155 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Background orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 520px; height: 520px; background: #f59e0b; top: -180px; left: -140px; }
+        .orb-2 { width: 480px; height: 480px; background: #3b82f6; bottom: -160px; right: -120px; }
+        .orb-3 { width: 320px; height: 320px; background: #8b5cf6; top: 45%; left: 55%; }
+        .orb-4 { width: 220px; height: 220px; background: #14b8a6; top: 20%; right: 15%; opacity: 0.25; }
+
+        #app {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== AUTH PAGES ========== */
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--glass);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-radius: 28px;
+            padding: 40px 36px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+            animation: fadeUp 0.7s ease-out both;
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .auth-logo img {
+            width: 78px;
+            height: 78px;
+            margin-bottom: 14px;
+            filter: drop-shadow(0 12px 28px rgba(245,158,11,0.45));
+            animation: bounceSoft 3s ease-in-out infinite;
+        }
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .auth-logo h1 {
+            font-size: 2.1rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.8px;
+            margin-bottom: 6px;
+        }
+        .auth-logo p {
+            color: var(--gray-500);
+            font-size: 0.98rem;
+            font-weight: 500;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 14px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.25s;
+            font-family: inherit;
+            color: var(--gray-800);
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(245,158,11,0.18);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+            margin-top: 8px;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(245,158,11,0.4);
+        }
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 12px 28px rgba(59,130,246,0.4);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary-dark);
+        }
+        .btn-outline:hover {
+            background: rgba(245,158,11,0.1);
+            box-shadow: none;
+        }
+        .btn-sm {
+            width: auto;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            border-radius: 12px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 22px;
+            color: var(--gray-500);
+            font-size: 0.95rem;
+        }
+        .auth-switch a {
+            color: var(--primary-dark);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .auth-switch a:hover { text-decoration: underline; }
+
+        .error-msg {
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            display: none;
+            border-left: 4px solid #ef4444;
+        }
+
+        /* ========== DASHBOARD ========== */
+        .dashboard {
+            min-height: 100vh;
+            padding: 30px 20px 60px;
+        }
+
+        .top-bar {
+            max-width: 1100px;
+            margin: 0 auto 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .brand img {
+            width: 52px;
+            height: 52px;
+            filter: drop-shadow(0 6px 16px rgba(245,158,11,0.4));
+        }
+        .brand h1 {
+            font-size: 1.7rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.6px;
+        }
+        .brand span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(12px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .user-meta {
+            color: white;
+        }
+        .user-meta .name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .user-meta .role {
+            font-size: 0.78rem;
+            opacity: 0.8;
+        }
+
+        .hero {
+            max-width: 1100px;
+            margin: 0 auto 48px;
+            text-align: center;
+            color: white;
+        }
+        .hero h2 {
+            font-size: 2.6rem;
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            margin-bottom: 14px;
+            line-height: 1.15;
+        }
+        .hero h2 span {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.15rem;
+            opacity: 0.85;
+            max-width: 620px;
+            margin: 0 auto 28px;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            max-width: 1100px;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 1.35rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section-title i {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cards-grid {
+            max-width: 1100px;
+            margin: 0 auto 48px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 24px;
+            padding: 28px 26px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.18);
+        }
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            color: white;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .icon-orange { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .icon-blue { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+        .icon-purple { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+        .icon-teal { background: linear-gradient(135deg, #2dd4bf, #14b8a6); }
+        .icon-indigo { background: linear-gradient(135deg, #818cf8, #6366f1); }
+        .icon-pink { background: linear-gradient(135deg, #f472b6, #ec4899); }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+        .feature-card p {
+            color: var(--gray-500);
+            font-size: 0.95rem;
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+        .feature-card .go {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 0.92rem;
+        }
+        .feature-card:hover .go {
+            gap: 10px;
+        }
+
+        /* Bản đồ card đặc biệt */
+        .map-card {
+            max-width: 1100px;
+            margin: 0 auto 40px;
+            background: linear-gradient(135deg, rgba(20,184,166,0.15), rgba(59,130,246,0.15));
+            backdrop-filter: blur(24px);
+            border-radius: 28px;
+            padding: 36px 40px;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            transition: all 0.35s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .map-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        .map-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 12px 30px rgba(20,184,166,0.4);
+        }
+        .map-content h3 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .map-content p {
+            color: rgba(255,255,255,0.85);
+            font-size: 1.05rem;
+            line-height: 1.55;
+            max-width: 520px;
+        }
+        .map-btn {
+            margin-left: auto;
+            background: white;
+            color: #0f766e;
+            padding: 14px 26px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.25s;
+        }
+        .map-card:hover .map-btn {
+            transform: scale(1.05);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+        }
+
+        /* Admin button */
+        .admin-bar {
+            max-width: 1100px;
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+        .admin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            text-decoration: none;
+            box-shadow: 0 12px 30px rgba(139,92,246,0.4);
+            transition: all 0.3s;
+        }
+        .admin-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 18px 40px rgba(139,92,246,0.5);
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.45);
+            font-size: 0.88rem;
+            margin-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 15px 22px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+            transform: translateX(140%);
+            transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+            max-width: 360px;
+        }
+        .notification.show { transform: translateX(0); }
+        .notification.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .notification.info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .notification.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .notification.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        /* Loading */
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.88);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 18px;
+        }
+        #loading-overlay.show { display: flex; }
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 4px solid rgba(251,191,36,0.25);
+            border-radius: 50%;
+            border-top-color: #fbbf24;
+            animation: spin 0.75s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .hero h2 { font-size: 1.9rem; }
+            .auth-card { padding: 32px 24px; }
+            .map-card { padding: 28px 24px; flex-direction: column; text-align: center; }
+            .map-btn { margin-left: 0; margin-top: 16px; }
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            .user-info { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-orb orb-4"></div>
+
+    <div id="app">
+        <!-- ========== AUTH: LOGIN ========== -->
+        <div id="loginPage" class="auth-page hidden">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" alt="LOHA">
+                    <h1>LOHA</h1>
+                    <p>Hệ thống học tập Lịch sử thông minh</p>
+                </div>
+                <div class="error-msg" id="loginError"></div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="nhapemail@gmail.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <button class="btn" id="btnLogin">
+                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                </button>
+                <div class="auth-switch">
+                    Chưa có tài khoản? <a id="goRegister">Đăng ký ngay</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== AUTH: REGISTER ========== -->
+        <div id="registerPage" class="auth-page hidden">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" alt="LOHA">
+                    <h1>LOHA</h1>
+                    <p>Tạo tài khoản mới</p>
+                </div>
+                <div class="error-msg" id="registerError"></div>
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="regName" placeholder="Nguyễn Văn A" autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="nhapemail@gmail.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="regPassword" placeholder="Ít nhất 6 ký tự" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu</label>
+                    <input type="password" id="regPassword2" placeholder="Nhập lại mật khẩu">
+                </div>
+                <button class="btn" id="btnRegister">
+                    <i class="fas fa-user-plus"></i> Đăng ký
+                </button>
+                <div class="auth-switch">
+                    Đã có tài khoản? <a id="goLogin">Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== DASHBOARD ========== -->
+        <div id="dashboardPage" class="dashboard hidden">
+            <div class="top-bar">
+                <div class="brand">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" alt="LOHA">
+                    <div>
+                        <h1>LOHA</h1>
+                        <span>Lịch sử • Kết nối tri thức</span>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-meta">
+                        <div class="name" id="userName">Người dùng</div>
+                        <div class="role" id="userRole">Học sinh</div>
+                    </div>
+                    <button class="btn btn-sm btn-outline" id="btnLogout" style="margin:0;padding:8px 14px;color:white;border-color:rgba(255,255,255,0.4);">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero">
+                <h2>Chào mừng đến với <span>LOHA Lịch sử</span></h2>
+                <p>Nền tảng học tập thông minh dành cho môn Lịch sử – Tạo đề, làm bài, tóm tắt kiến thức và khám phá bản đồ lịch sử tương tác.</p>
+            </div>
+
+            <!-- Admin button (chỉ hiện với admin) -->
+            <div class="admin-bar hidden" id="adminBar">
+                <a href="https://hmtuan002.github.io/cosu/admin" class="admin-btn">
+                    <i class="fas fa-shield-alt"></i> Trang Quản trị Admin
+                </a>
+            </div>
+
+            <!-- PHẦN 1: HỌC TẬP -->
+            <div class="section-title">
+                <i class="fas fa-graduation-cap"></i> Phần 1 • Học tập
+            </div>
+            <div class="cards-grid">
+                <!-- Lớp học -->
+                <a href="https://hmtuan002.github.io/cosu/lop" class="feature-card">
+                    <div class="feature-icon icon-orange">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3>Lớp học</h3>
+                    <p>Tham gia lớp học ảo, nhận bài tập, theo dõi tiến độ học tập Lịch sử của bạn.</p>
+                    <div class="go">Vào lớp học <i class="fas fa-arrow-right"></i></div>
+                </a>
+
+                <!-- Tạo - Làm đề -->
+                <a href="https://hmtuan002.github.io/cosu/de" class="feature-card">
+                    <div class="feature-icon icon-blue">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h3>Tạo & Làm đề</h3>
+                    <p>Giáo viên tạo đề thủ công hoặc bằng AI. Học sinh làm bài và nhận điểm ngay.</p>
+                    <div class="go">Bắt đầu ngay <i class="fas fa-arrow-right"></i></div>
+                </a>
+
+                <!-- Chatbot AI -->
+                <a href="https://hmtuan002.github.io/cosu/chat" class="feature-card">
+                    <div class="feature-icon icon-purple">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>Chatbot AI</h3>
+                    <p>Trò chuyện với AI để tóm tắt bài học Lịch sử, giải đáp thắc mắc nhanh chóng.</p>
+                    <div class="go">Trò chuyện AI <i class="fas fa-arrow-right"></i></div>
+                </a>
+            </div>
+
+            <!-- PHẦN 2: BẢN ĐỒ -->
+            <div class="section-title">
+                <i class="fas fa-map-marked-alt"></i> Phần 2 • Bản đồ lịch sử
+            </div>
+            <a href="https://tiepbuoc.github.io/cosu/Lisu-AI" class="map-card" target="_blank">
+                <div class="map-icon">
+                    <i class="fas fa-globe-asia"></i>
+                </div>
+                <div class="map-content">
+                    <h3>Bản đồ Lịch sử AI</h3>
+                    <p>Khám phá các sự kiện lịch sử Việt Nam và thế giới trên bản đồ tương tác thông minh. Trải nghiệm học sử hoàn toàn mới.</p>
+                </div>
+                <div class="map-btn">
+                    Khám phá ngay <i class="fas fa-external-link-alt"></i>
+                </div>
+            </a>
+
+            <div class="footer">
+                © 2025 LOHA – Hệ thống học tập Lịch sử • Powered by AI
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div style="color:white;font-size:1.05rem;font-weight:500;" id="loading-text">Đang xử lý...</div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+        // ============================================================
+        // FIREBASE CONFIG
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJQEfA-r4WbEgqdw-SiF68Zwm5uUL917s",
+            authDomain: "ghat112.firebaseapp.com",
+            projectId: "ghat112",
+            storageBucket: "ghat112.firebasestorage.app",
+            messagingSenderId: "675229549390",
+            appId: "1:675229549390:web:9dd164dbb542c3df25541f",
+            measurementId: "G-MZCWLTPZ5Q"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // ============================================================
+        // TIỆN ÍCH
+        // ============================================================
+        function showLoading(msg) {
+            document.getElementById('loading-text').textContent = msg || 'Đang xử lý...';
+            document.getElementById('loading-overlay').classList.add('show');
+        }
+        function hideLoading() {
+            document.getElementById('loading-overlay').classList.remove('show');
+        }
+        function showNotification(msg, type) {
+            const n = document.getElementById('notification');
+            n.textContent = msg;
+            n.className = 'notification ' + (type || 'info');
+            setTimeout(() => n.classList.add('show'), 10);
+            setTimeout(() => n.classList.remove('show'), 4000);
+        }
+        function hideAll() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.add('hidden');
+        }
+        function showLogin() {
+            hideAll();
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginError').style.display = 'none';
+        }
+        function showRegister() {
+            hideAll();
+            document.getElementById('registerPage').classList.remove('hidden');
+            document.getElementById('registerError').style.display = 'none';
+        }
+        function showDashboard() {
+            hideAll();
+            document.getElementById('dashboardPage').classList.remove('hidden');
+        }
+
+        // ============================================================
+        // AUTH STATE
+        // ============================================================
+        let currentUser = null;
+        let currentProfile = null;
+
+        showLoading('Đang kiểm tra đăng nhập...');
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                try {
+                    const doc = await db.collection('users').doc(user.uid).get();
+                    if (doc.exists) {
+                        currentProfile = doc.data();
+                        // Kiểm tra nếu bị chặn
+                        if (currentProfile.blocked) {
+                            await auth.signOut();
+                            hideLoading();
+                            showLogin();
+                            showNotification('Tài khoản của bạn đã bị chặn. Vui lòng liên hệ Admin.', 'error');
+                            return;
+                        }
+                    } else {
+                        // Tạo profile mặc định nếu chưa có
+                        currentProfile = {
+                            name: user.displayName || (user.email ? user.email.split('@')[0] : 'Người dùng'),
+                            email: user.email || '',
+                            role: 'student',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        };
+                        await db.collection('users').doc(user.uid).set(currentProfile);
+                    }
+
+                    // Hiển thị dashboard
+                    updateDashboardUI();
+                    showDashboard();
+                } catch (err) {
+                    console.error(err);
+                    currentProfile = {
+                        name: user.email ? user.email.split('@')[0] : 'Người dùng',
+                        email: user.email || '',
+                        role: 'student'
+                    };
+                    updateDashboardUI();
+                    showDashboard();
+                } finally {
+                    hideLoading();
+                }
+            } else {
+                currentUser = null;
+                currentProfile = null;
+                hideLoading();
+                showLogin();
+            }
+        });
+
+        function updateDashboardUI() {
+            const name = currentProfile?.name || 'Người dùng';
+            const role = currentProfile?.role || 'student';
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+
+            let roleText = 'Học sinh';
+            if (role === 'teacher') roleText = 'Giáo viên';
+            if (role === 'admin') roleText = 'Quản trị viên';
+            document.getElementById('userRole').textContent = roleText;
+
+            // Hiện nút Admin nếu là admin
+            if (role === 'admin') {
+                document.getElementById('adminBar').classList.remove('hidden');
+            } else {
+                document.getElementById('adminBar').classList.add('hidden');
+            }
+        }
+
+        // ============================================================
+        // CHUYỂN FORM
+        // ============================================================
+        document.getElementById('goRegister').addEventListener('click', showRegister);
+        document.getElementById('goLogin').addEventListener('click', showLogin);
+
+        // ============================================================
+        // ĐĂNG NHẬP
+        // ============================================================
+        document.getElementById('btnLogin').addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errBox = document.getElementById('loginError');
+
+            if (!email || !password) {
+                errBox.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            showLoading('Đang đăng nhập...');
+            errBox.style.display = 'none';
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showNotification('Đăng nhập thành công!', 'success');
+            } catch (err) {
+                hideLoading();
+                let msg = 'Đăng nhập thất bại. Vui lòng thử lại.';
+                if (err.code === 'auth/user-not-found') msg = 'Email chưa được đăng ký.';
+                else if (err.code === 'auth/wrong-password') msg = 'Mật khẩu không đúng.';
+                else if (err.code === 'auth/invalid-email') msg = 'Email không hợp lệ.';
+                else if (err.code === 'auth/too-many-requests') msg = 'Quá nhiều lần thử. Vui lòng thử lại sau.';
+                errBox.textContent = msg;
+                errBox.style.display = 'block';
+            }
+        });
+
+        // Enter để đăng nhập
+        document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('btnLogin').click();
+        });
+
+        // ============================================================
+        // ĐĂNG KÝ
+        // ============================================================
+        document.getElementById('btnRegister').addEventListener('click', async () => {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const password2 = document.getElementById('regPassword2').value;
+            const errBox = document.getElementById('registerError');
+
+            if (!name || !email || !password) {
+                errBox.textContent = 'Vui lòng điền đầy đủ thông tin.';
+                errBox.style.display = 'block';
+                return;
+            }
+            if (password.length < 6) {
+                errBox.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+                errBox.style.display = 'block';
+                return;
+            }
+            if (password !== password2) {
+                errBox.textContent = 'Mật khẩu xác nhận không khớp.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            showLoading('Đang tạo tài khoản...');
+            errBox.style.display = 'none';
+            try {
+                const cred = await auth.createUserWithEmailAndPassword(email, password);
+                // Lưu profile
+                await db.collection('users').doc(cred.user.uid).set({
+                    name: name,
+                    email: email,
+                    role: 'student',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showNotification('Đăng ký thành công! Chào mừng bạn đến LOHA.', 'success');
+            } catch (err) {
+                hideLoading();
+                let msg = 'Đăng ký thất bại. Vui lòng thử lại.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Email này đã được sử dụng.';
+                else if (err.code === 'auth/invalid-email') msg = 'Email không hợp lệ.';
+                else if (err.code === 'auth/weak-password') msg = 'Mật khẩu quá yếu.';
+                errBox.textContent = msg;
+                errBox.style.display = 'block';
+            }
+        });
+
+        // ============================================================
+        // ĐĂNG XUẤT
+        // ============================================================
+        document.getElementById('btnLogout').addEventListener('click', async () => {
+            if (!confirm('Bạn muốn đăng xuất?')) return;
+            showLoading('Đang đăng xuất...');
+            try {
+                await auth.signOut();
+                showNotification('Đã đăng xuất', 'info');
+            } catch (err) {
+                hideLoading();
+                showNotification('Lỗi đăng xuất', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
