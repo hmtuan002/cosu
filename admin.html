@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOHA – Admin Panel Lịch sử</title>
+    <link rel="icon" type="image/svg+xml" href="https://cdn-icons-png.flaticon.com/512/2922/2922561.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --primary-light: #fbbf24;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --teal: #14b8a6;
+            --indigo: #6366f1;
+            --pink: #ec4899;
+            --cyan: #06b6d4;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.1);
+            --glass: rgba(255,255,255,0.72);
+            --glass-border: rgba(255,255,255,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 40%, #334155 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            overflow-x: hidden;
+        }
+        #app { width: 100%; min-height: 100vh; position: relative; }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 420px; height: 420px; background: #f59e0b; top: -120px; left: -100px; }
+        .orb-2 { width: 380px; height: 380px; background: #3b82f6; bottom: -80px; right: -80px; }
+        .orb-3 { width: 280px; height: 280px; background: #8b5cf6; top: 40%; left: 60%; }
+
+        .home-button {
+            position: fixed; top: 20px; left: 20px; z-index: 1000;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white; border: none; border-radius: 50px; padding: 11px 20px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+        }
+        .home-button:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 32px rgba(245, 158, 11, 0.5); }
+
+        .page {
+            width: 100%; min-height: 100vh;
+            display: flex; justify-content: center; align-items: flex-start;
+            padding: 80px 20px 50px;
+            position: relative; z-index: 1;
+        }
+        .page.hidden { display: none !important; }
+
+        .container {
+            width: 100%; max-width: 1280px;
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            padding: 32px 36px 40px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .admin-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .admin-header p {
+            color: var(--gray-500);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 20px 14px;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.04);
+            box-shadow: var(--shadow);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+        }
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+        }
+        .stat-card .stat-number {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            line-height: 1.15;
+            letter-spacing: -1px;
+        }
+        .stat-card .stat-label {
+            font-size: 0.78rem;
+            color: var(--gray-500);
+            margin-top: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .stat-card.c-orange::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .stat-card.c-blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .stat-card.c-green::before { background: linear-gradient(90deg, #10b981, #34d399); }
+        .stat-card.c-purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+        .stat-card.c-red::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .stat-card.c-teal::before { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+        .stat-card.c-indigo::before { background: linear-gradient(90deg, #6366f1, #818cf8); }
+        .stat-card.c-pink::before { background: linear-gradient(90deg, #ec4899, #f472b6); }
+
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.5);
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .admin-tab {
+            padding: 11px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray-500);
+            background: transparent;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            border: none;
+        }
+        .admin-tab:hover { color: var(--primary-dark); background: rgba(245, 158, 11, 0.1); }
+        .admin-tab.active {
+            background: white;
+            color: var(--primary-dark);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.35s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .toolbar input, .toolbar select {
+            padding: 12px 16px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: white;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .toolbar input { flex: 1; min-width: 220px; }
+        .toolbar input:focus, .toolbar select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+        }
+        .toolbar select { min-width: 150px; cursor: pointer; }
+
+        .btn {
+            padding: 11px 18px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+        .btn-secondary:hover { box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35); }
+        .btn-success { background: linear-gradient(135deg, #34d399, #10b981); }
+        .btn-success:hover { box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35); }
+        .btn-danger { background: linear-gradient(135deg, #f87171, #ef4444); }
+        .btn-danger:hover { box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35); }
+        .btn-sm { padding: 8px 13px; font-size: 0.8rem; border-radius: 10px; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            box-shadow: var(--shadow);
+        }
+        table.admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th {
+            background: var(--gray-50);
+            padding: 14px 18px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--gray-200);
+            white-space: nowrap;
+        }
+        .admin-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table tr:hover td { background: #fffbeb; }
+        .admin-table .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-admin { background: #f3e8ff; color: #7c3aed; }
+        .badge-teacher { background: #ffedd5; color: #c2410c; }
+        .badge-student { background: #dbeafe; color: #1d4ed8; }
+        .badge-active { background: #d1fae5; color: #047857; }
+        .badge-blocked { background: #fee2e2; color: #b91c1c; }
+        .badge-pending { background: #ffedd5; color: #c2410c; }
+        .badge-graded { background: #d1fae5; color: #047857; }
+        .badge-ai { background: #f3e8ff; color: #7c3aed; }
+
+        .empty-state {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--gray-500);
+        }
+        .empty-state i {
+            font-size: 2.6rem;
+            margin-bottom: 14px;
+            opacity: 0.45;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+        }
+        .modal.active { display: flex; animation: modalIn 0.3s ease; }
+        @keyframes modalIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 760px;
+            max-height: 88vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+            animation: modalContentIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalContentIn { from { opacity: 0; transform: scale(0.94) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-content.wide { max-width: 920px; }
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #fef3c7;
+        }
+        .modal-header h3 {
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--gray-200);
+        }
+        .modal-btn {
+            padding: 11px 20px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .modal-btn.secondary { background: var(--gray-500); }
+        .close {
+            position: absolute;
+            top: 18px; right: 18px;
+            cursor: pointer;
+            color: var(--gray-500);
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 20px;
+        }
+        .close:hover { background: var(--gray-200); color: var(--gray-900); }
+
+        .detail-box {
+            background: var(--gray-50);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            border-left: 5px solid var(--primary);
+        }
+        .detail-box.mcq { border-left-color: #3b82f6; }
+        .detail-box.essay { border-left-color: #f97316; }
+
+        .notification {
+            position: fixed;
+            top: 24px; right: 24px;
+            padding: 15px 22px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 360px;
+        }
+        .notification.show { transform: translateX(0); }
+        .notification.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .notification.info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .notification.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .notification.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 18px;
+        }
+        #loading-overlay.show { display: flex; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .center-box {
+            text-align: center;
+            padding: 56px 32px;
+        }
+        .center-box i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .center-box h2 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: var(--gray-900);
+            font-weight: 700;
+        }
+        .center-box p {
+            color: var(--gray-500);
+            margin-bottom: 28px;
+            line-height: 1.65;
+            font-size: 1.02rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 22px 16px 28px; border-radius: 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .admin-tabs { gap: 6px; }
+            .admin-tab { padding: 9px 13px; font-size: 0.82rem; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar input, .toolbar select { width: 100%; }
+            .admin-header h1 { font-size: 1.6rem; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .page { padding: 70px 12px 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div id="app">
+        <a href="https://hmtuan002.github.io/cosu/main" class="home-button">
+            <i class="fas fa-home"></i> Trang chính
+        </a>
+
+        <!-- NEED LOGIN -->
+        <div id="needLoginPage" class="page hidden">
+            <div class="container" style="max-width:480px;">
+                <div class="admin-header">
+                    <h1>LOHA Admin</h1>
+                    <p>Quản trị hệ thống Lịch sử</p>
+                </div>
+                <div class="center-box">
+                    <i class="fas fa-lock"></i>
+                    <h2>Bạn cần đăng nhập</h2>
+                    <p>Vui lòng đăng nhập tại <strong>Trang chính</strong> trước khi truy cập trang quản trị.</p>
+                    <a href="https://hmtuan002.github.io/cosu/main" class="btn" style="text-decoration:none;display:inline-flex;">
+                        <i class="fas fa-home"></i> Về trang chính
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- UNAUTHORIZED -->
+        <div id="unauthorizedPage" class="page hidden">
+            <div class="container" style="max-width:480px;">
+                <div class="admin-header">
+                    <h1>LOHA Admin</h1>
+                    <p>Quản trị hệ thống Lịch sử</p>
+                </div>
+                <div class="center-box">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2>Không có quyền truy cập</h2>
+                    <p>Chỉ tài khoản <strong>Admin</strong> mới được vào trang này.<br>
+                    Nếu bạn là người tạo tài khoản đầu tiên, hệ thống sẽ tự nâng cấp bạn thành Admin.</p>
+                    <a href="https://hmtuan002.github.io/cosu/main" class="btn" style="text-decoration:none;display:inline-flex;">
+                        <i class="fas fa-home"></i> Về trang chính
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="adminDashboard" class="page hidden">
+            <div class="container">
+                <div class="admin-header">
+                    <h1>LOHA – Admin Panel Lịch sử</h1>
+                    <p id="adminWelcome">Xin chào Admin!</p>
+                </div>
+
+                <!-- STATS -->
+                <div class="stats-grid" id="statsRow">
+                    <div class="stat-card c-orange">
+                        <div class="stat-number" id="statUsers">–</div>
+                        <div class="stat-label">Tài khoản</div>
+                    </div>
+                    <div class="stat-card c-blue">
+                        <div class="stat-number" id="statTeachers">–</div>
+                        <div class="stat-label">Giáo viên</div>
+                    </div>
+                    <div class="stat-card c-green">
+                        <div class="stat-number" id="statStudents">–</div>
+                        <div class="stat-label">Học sinh</div>
+                    </div>
+                    <div class="stat-card c-purple">
+                        <div class="stat-number" id="statAdmins">–</div>
+                        <div class="stat-label">Admin</div>
+                    </div>
+                    <div class="stat-card c-red">
+                        <div class="stat-number" id="statBlocked">–</div>
+                        <div class="stat-label">Bị chặn</div>
+                    </div>
+                    <div class="stat-card c-orange">
+                        <div class="stat-number" id="statExams">–</div>
+                        <div class="stat-label">Đề thi</div>
+                    </div>
+                    <div class="stat-card c-teal">
+                        <div class="stat-number" id="statBanks">–</div>
+                        <div class="stat-label">Ngân hàng đề</div>
+                    </div>
+                    <div class="stat-card c-indigo">
+                        <div class="stat-number" id="statSubs">–</div>
+                        <div class="stat-label">Bài làm HS</div>
+                    </div>
+                </div>
+
+                <!-- TABS -->
+                <div class="admin-tabs">
+                    <button class="admin-tab active" data-tab="users"><i class="fas fa-users"></i> Tài khoản</button>
+                    <button class="admin-tab" data-tab="exams"><i class="fas fa-file-alt"></i> Đề thi</button>
+                    <button class="admin-tab" data-tab="banks"><i class="fas fa-database"></i> Ngân hàng đề</button>
+                    <button class="admin-tab" data-tab="submissions"><i class="fas fa-clipboard-list"></i> Bài làm HS</button>
+                </div>
+
+                <!-- TAB USERS -->
+                <div id="tab-users" class="tab-content active">
+                    <div class="toolbar">
+                        <input type="text" id="userSearch" placeholder="Tìm theo tên hoặc email...">
+                        <select id="userRoleFilter">
+                            <option value="">Tất cả vai trò</option>
+                            <option value="admin">Admin</option>
+                            <option value="teacher">Giáo viên</option>
+                            <option value="student">Học sinh</option>
+                        </select>
+                        <select id="userStatusFilter">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="active">Đang hoạt động</option>
+                            <option value="blocked">Đã bị chặn</option>
+                        </select>
+                        <button class="btn btn-sm btn-secondary" id="btnRefreshUsers"><i class="fas fa-sync-alt"></i> Làm mới</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tên</th>
+                                    <th>Email</th>
+                                    <th>Vai trò</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="6" style="text-align:center;padding:32px;">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB EXAMS -->
+                <div id="tab-exams" class="tab-content">
+                    <div class="toolbar">
+                        <input type="text" id="examSearch" placeholder="Tìm theo tên đề, mã đề hoặc giáo viên...">
+                        <button class="btn btn-sm btn-secondary" id="btnRefreshExams"><i class="fas fa-sync-alt"></i> Làm mới</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tên đề</th>
+                                    <th>Mã đề</th>
+                                    <th>Giáo viên</th>
+                                    <th>Môn / Khối</th>
+                                    <th>Số câu</th>
+                                    <th>Thời gian</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="examsTableBody">
+                                <tr><td colspan="8" style="text-align:center;padding:32px;">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB BANKS -->
+                <div id="tab-banks" class="tab-content">
+                    <div class="toolbar">
+                        <input type="text" id="bankSearch" placeholder="Tìm theo tên ngân hàng đề hoặc giáo viên...">
+                        <button class="btn btn-sm btn-secondary" id="btnRefreshBanks"><i class="fas fa-sync-alt"></i> Làm mới</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tên ngân hàng</th>
+                                    <th>Giáo viên</th>
+                                    <th>Số nội dung</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="banksTableBody">
+                                <tr><td colspan="5" style="text-align:center;padding:32px;">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB SUBMISSIONS -->
+                <div id="tab-submissions" class="tab-content">
+                    <div class="toolbar">
+                        <input type="text" id="subSearch" placeholder="Tìm theo tên học sinh hoặc tên đề...">
+                        <select id="subStatusFilter">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="pending">Chờ chấm</option>
+                            <option value="graded">Đã chấm</option>
+                            <option value="ai_graded">AI đã chấm</option>
+                        </select>
+                        <button class="btn btn-sm btn-secondary" id="btnRefreshSubs"><i class="fas fa-sync-alt"></i> Làm mới</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Học sinh</th>
+                                    <th>Tên đề</th>
+                                    <th>Mã đề</th>
+                                    <th>Điểm</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày nộp</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subsTableBody">
+                                <tr><td colspan="7" style="text-align:center;padding:32px;">Đang tải...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW EXAM MODAL -->
+        <div id="viewExamModal" class="modal">
+            <div class="modal-content wide">
+                <span class="material-symbols-outlined close" id="closeViewExamModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-file-alt"></i> Chi tiết đề: <span id="viewExamTitle"></span></h3></div>
+                <div class="modal-body">
+                    <div id="viewExamMeta" style="color:#6b7280;font-size:0.9rem;margin-bottom:16px;"></div>
+                    <div id="viewExamQuestionsList" style="max-height:58vh;overflow-y:auto;"></div>
+                </div>
+                <div class="modal-footer"><button class="modal-btn secondary" id="btnCloseViewExam">Đóng</button></div>
+            </div>
+        </div>
+
+        <!-- VIEW BANK MODAL -->
+        <div id="viewBankModal" class="modal">
+            <div class="modal-content wide">
+                <span class="material-symbols-outlined close" id="closeViewBankModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-database"></i> Ngân hàng đề: <span id="viewBankTitle"></span></h3></div>
+                <div class="modal-body">
+                    <div id="viewBankMeta" style="color:#6b7280;font-size:0.9rem;margin-bottom:16px;"></div>
+                    <div id="viewBankContentList" style="max-height:58vh;overflow-y:auto;"></div>
+                </div>
+                <div class="modal-footer"><button class="modal-btn secondary" id="btnCloseViewBank">Đóng</button></div>
+            </div>
+        </div>
+
+        <!-- VIEW SUBMISSION MODAL -->
+        <div id="viewSubModal" class="modal">
+            <div class="modal-content wide">
+                <span class="material-symbols-outlined close" id="closeViewSubModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-clipboard-check"></i> Chi tiết bài làm</h3></div>
+                <div class="modal-body">
+                    <div id="viewSubMeta" style="color:#6b7280;font-size:0.9rem;margin-bottom:16px;"></div>
+                    <div id="viewSubContent" style="max-height:58vh;overflow-y:auto;"></div>
+                </div>
+                <div class="modal-footer"><button class="modal-btn secondary" id="btnCloseViewSub">Đóng</button></div>
+            </div>
+        </div>
+
+        <!-- CHANGE ROLE MODAL -->
+        <div id="changeRoleModal" class="modal">
+            <div class="modal-content" style="max-width:420px;">
+                <span class="material-symbols-outlined close" id="closeChangeRoleModal">close</span>
+                <div class="modal-header"><h3><i class="fas fa-user-cog"></i> Đổi vai trò</h3></div>
+                <div class="modal-body">
+                    <p style="margin-bottom:14px;">Người dùng: <strong id="changeRoleUserName"></strong></p>
+                    <div style="margin-bottom:8px;">
+                        <label style="font-weight:600;font-size:0.9rem;color:#374151;">Vai trò mới</label>
+                        <select id="newRoleSelect" style="width:100%;margin-top:6px;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font-family:inherit;">
+                            <option value="student">Học sinh</option>
+                            <option value="teacher">Giáo viên</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn secondary" id="cancelChangeRole">Hủy</button>
+                    <button class="modal-btn" id="btnConfirmChangeRole">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <div id="loading-overlay">
+        <div style="width:56px;height:56px;border:4px solid rgba(251,191,36,0.25);border-radius:50%;border-top-color:#fbbf24;animation:spin 0.75s linear infinite;"></div>
+        <div style="color:white;font-size:16px;font-weight:500;" id="loading-text">Đang xử lý...</div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+        // ============================================================
+        // CẤU HÌNH FIREBASE
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJQEfA-r4WbEgqdw-SiF68Zwm5uUL917s",
+            authDomain: "ghat112.firebaseapp.com",
+            projectId: "ghat112",
+            storageBucket: "ghat112.firebasestorage.app",
+            messagingSenderId: "675229549390",
+            appId: "1:675229549390:web:9dd164dbb542c3df25541f",
+            measurementId: "G-MZCWLTPZ5Q"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // ============================================================
+        // TIỆN ÍCH
+        // ============================================================
+        function showLoading(msg) {
+            document.getElementById('loading-text').textContent = msg || 'Đang xử lý...';
+            document.getElementById('loading-overlay').classList.add('show');
+            document.getElementById('loading-overlay').style.display = 'flex';
+        }
+        function hideLoading() {
+            document.getElementById('loading-overlay').classList.remove('show');
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+        function showNotification(msg, type) {
+            const n = document.getElementById('notification');
+            n.textContent = msg;
+            n.className = `notification ${type || 'info'}`;
+            setTimeout(() => n.classList.add('show'), 10);
+            setTimeout(() => n.classList.remove('show'), 4000);
+        }
+        function escapeHtml(str) {
+            if (str == null) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+        function hideAllPages() {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+        }
+        function formatDate(ts) {
+            if (!ts) return '—';
+            try {
+                const d = ts.toDate ? ts.toDate() : new Date(ts);
+                return d.toLocaleString('vi-VN');
+            } catch (e) {
+                return '—';
+            }
+        }
+        function subjName(key) {
+            const map = { su: 'Lịch sử', toan: 'Toán', van: 'Ngữ văn', anh: 'Tiếng Anh', khtn: 'KHTN', other: 'Khác' };
+            return map[key] || 'Lịch sử';
+        }
+        function roleBadge(role) {
+            if (role === 'admin') return '<span class="badge badge-admin">Admin</span>';
+            if (role === 'teacher') return '<span class="badge badge-teacher">Giáo viên</span>';
+            return '<span class="badge badge-student">Học sinh</span>';
+        }
+        function statusBadge(blocked) {
+            return blocked
+                ? '<span class="badge badge-blocked">Đã chặn</span>'
+                : '<span class="badge badge-active">Hoạt động</span>';
+        }
+
+        // ============================================================
+        // DEMO DATA (để giao diện không trống)
+        // ============================================================
+        const FAKE_USERS = [
+            { id: 'fake_t1', name: 'Nguyễn Văn A', email: 'gv.su@example.com', role: 'teacher', blocked: false, isFake: true, createdAt: null },
+            { id: 'fake_s1', name: 'Trần Thị B', email: 'hs1@example.com', role: 'student', blocked: false, isFake: true, createdAt: null },
+            { id: 'fake_s2', name: 'Lê Văn C', email: 'hs2@example.com', role: 'student', blocked: true, isFake: true, createdAt: null }
+        ];
+        const FAKE_TEACHERS = FAKE_USERS.filter(u => u.role === 'teacher');
+        const FAKE_STUDENTS = FAKE_USERS.filter(u => u.role === 'student');
+        const FAKE_EXAMS = [
+            {
+                id: 'fake_ex1',
+                title: 'Kiểm tra giữa kỳ 1 – Lịch sử 8',
+                code: 'SU8A01',
+                subject: 'su',
+                grade: '8',
+                duration: 45,
+                teacherName: 'Nguyễn Văn A',
+                questions: [
+                    { type: 'mcq', question: 'Cách mạng tháng Tám năm 1945 nổ ra vào tháng nào?', points: 0.25, options: [{ text: 'Tháng 7', correct: false }, { text: 'Tháng 8', correct: true }, { text: 'Tháng 9', correct: false }, { text: 'Tháng 10', correct: false }] },
+                    { type: 'essay', question: 'Trình bày ý nghĩa của Cách mạng tháng Tám năm 1945.', points: 1.5, correctAnswers: ['Lật đổ chế độ thực dân – phong kiến, giành độc lập'] }
+                ],
+                isFake: true,
+                createdAt: null
+            }
+        ];
+        const FAKE_BANKS = [
+            {
+                id: 'fake_bk1',
+                name: 'Ngân hàng đề Lịch sử 8 – Cách mạng tháng Tám',
+                teacherName: 'Nguyễn Văn A',
+                contents: [
+                    { type: 'mcq', question: 'Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập tại đâu?', points: 0.25, options: [{ text: 'Ba Đình', correct: true }, { text: 'Hà Nội', correct: false }] }
+                ],
+                isFake: true,
+                createdAt: null
+            }
+        ];
+        const FAKE_SUBS = [
+            {
+                id: 'fake_sub1',
+                studentName: 'Trần Thị B',
+                examTitle: 'Kiểm tra giữa kỳ 1 – Lịch sử 8',
+                examCode: 'SU8A01',
+                examId: 'fake_ex1',
+                totalScore: 7.5,
+                maxScore: 10,
+                status: 'graded',
+                answers: {},
+                isFake: true,
+                submittedAt: null
+            }
+        ];
+
+        // ============================================================
+        // BIẾN TOÀN CỤC
+        // ============================================================
+        let currentUser = null;
+        let currentUserProfile = null;
+        let allUsers = [];
+        let allExams = [];
+        let allBanks = [];
+        let allSubs = [];
+        let userNameCache = {};
+        let changeRoleUid = null;
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        showLoading('Đang kiểm tra đăng nhập...');
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                try {
+                    const doc = await db.collection('users').doc(user.uid).get();
+                    if (doc.exists) {
+                        currentUserProfile = doc.data();
+                    } else {
+                        // Tài khoản đầu tiên → tự nâng Admin
+                        currentUserProfile = {
+                            name: user.email ? user.email.split('@')[0] : 'Admin',
+                            role: 'admin',
+                            email: user.email || '',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        };
+                        await db.collection('users').doc(user.uid).set(currentUserProfile);
+                    }
+
+                    if (currentUserProfile.role === 'admin') {
+                        showAdminDashboard();
+                    } else {
+                        // Kiểm tra nếu chưa có admin nào → nâng cấp
+                        const adminSnap = await db.collection('users').where('role', '==', 'admin').limit(1).get();
+                        if (adminSnap.empty) {
+                            await db.collection('users').doc(user.uid).update({ role: 'admin' });
+                            currentUserProfile.role = 'admin';
+                            showAdminDashboard();
+                        } else {
+                            hideLoading();
+                            showUnauthorizedPage();
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                    hideLoading();
+                    showUnauthorizedPage();
+                }
+            } else {
+                currentUser = null;
+                currentUserProfile = null;
+                hideLoading();
+                showNeedLoginPage();
+            }
+        });
+
+        function showNeedLoginPage() {
+            hideAllPages();
+            document.getElementById('needLoginPage').classList.remove('hidden');
+        }
+        function showUnauthorizedPage() {
+            hideAllPages();
+            document.getElementById('unauthorizedPage').classList.remove('hidden');
+        }
+        function showAdminDashboard() {
+            hideAllPages();
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            document.getElementById('adminWelcome').textContent = `Xin chào ${currentUserProfile?.name || 'Admin'}!`;
+            hideLoading();
+            loadAllStats();
+            loadUsers();
+            loadExams();
+            loadBanks();
+            loadSubmissions();
+        }
+
+        // ============================================================
+        // TABS
+        // ============================================================
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ============================================================
+        // STATS
+        // ============================================================
+        async function loadAllStats() {
+            try {
+                const [usersSnap, examsSnap, banksSnap, subsSnap] = await Promise.all([
+                    db.collection('users').get(),
+                    db.collection('exams').get(),
+                    db.collection('questionBanks').get(),
+                    db.collection('exam_submissions').get()
+                ]);
+
+                let total = usersSnap.size + FAKE_USERS.length;
+                let teachers = 0, students = 0, admins = 0, blocked = 0;
+                usersSnap.forEach(doc => {
+                    const d = doc.data();
+                    if (d.role === 'teacher') teachers++;
+                    else if (d.role === 'student') students++;
+                    else if (d.role === 'admin') admins++;
+                    if (d.blocked) blocked++;
+                    userNameCache[doc.id] = d.name || d.email || doc.id;
+                });
+                FAKE_USERS.forEach(u => { userNameCache[u.id] = u.name; });
+
+                document.getElementById('statUsers').textContent = total;
+                document.getElementById('statTeachers').textContent = teachers + FAKE_TEACHERS.length;
+                document.getElementById('statStudents').textContent = students + FAKE_STUDENTS.length;
+                document.getElementById('statAdmins').textContent = admins || 1;
+                document.getElementById('statBlocked').textContent = blocked + FAKE_USERS.filter(u => u.blocked).length;
+                document.getElementById('statExams').textContent = examsSnap.size + FAKE_EXAMS.length;
+                document.getElementById('statBanks').textContent = banksSnap.size + FAKE_BANKS.length;
+                document.getElementById('statSubs').textContent = subsSnap.size + FAKE_SUBS.length;
+            } catch (err) {
+                console.error(err);
+                document.getElementById('statUsers').textContent = FAKE_USERS.length + 1;
+                document.getElementById('statTeachers').textContent = FAKE_TEACHERS.length;
+                document.getElementById('statStudents').textContent = FAKE_STUDENTS.length;
+                document.getElementById('statAdmins').textContent = 1;
+                document.getElementById('statBlocked').textContent = FAKE_USERS.filter(u => u.blocked).length;
+                document.getElementById('statExams').textContent = FAKE_EXAMS.length;
+                document.getElementById('statBanks').textContent = FAKE_BANKS.length;
+                document.getElementById('statSubs').textContent = FAKE_SUBS.length;
+            }
+        }
+
+        // ============================================================
+        // USERS
+        // ============================================================
+        document.getElementById('btnRefreshUsers').addEventListener('click', loadUsers);
+        document.getElementById('userSearch').addEventListener('input', renderUsersTable);
+        document.getElementById('userRoleFilter').addEventListener('change', renderUsersTable);
+        document.getElementById('userStatusFilter').addEventListener('change', renderUsersTable);
+
+        async function loadUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;">Đang tải...</td></tr>';
+            try {
+                const snap = await db.collection('users').get();
+                allUsers = [];
+                snap.forEach(doc => {
+                    allUsers.push({ id: doc.id, ...doc.data(), isFake: false });
+                    userNameCache[doc.id] = doc.data().name || doc.data().email || doc.id;
+                });
+                allUsers = allUsers.concat(FAKE_USERS);
+                allUsers.sort((a, b) => {
+                    const order = { admin: 0, teacher: 1, student: 2 };
+                    return (order[a.role] || 3) - (order[b.role] || 3);
+                });
+                renderUsersTable();
+                loadAllStats();
+            } catch (err) {
+                console.error(err);
+                allUsers = FAKE_USERS.slice();
+                renderUsersTable();
+            }
+        }
+
+        function renderUsersTable() {
+            const search = (document.getElementById('userSearch').value || '').toLowerCase().trim();
+            const roleFilter = document.getElementById('userRoleFilter').value;
+            const statusFilter = document.getElementById('userStatusFilter').value;
+            let filtered = allUsers.filter(u => {
+                if (roleFilter && u.role !== roleFilter) return false;
+                if (statusFilter === 'blocked' && !u.blocked) return false;
+                if (statusFilter === 'active' && u.blocked) return false;
+                if (search) {
+                    const name = (u.name || '').toLowerCase();
+                    const email = (u.email || '').toLowerCase();
+                    if (!name.includes(search) && !email.includes(search)) return false;
+                }
+                return true;
+            });
+            const tbody = document.getElementById('usersTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i>Không tìm thấy tài khoản nào</div></td></tr>';
+                return;
+            }
+            let html = '';
+            filtered.forEach(u => {
+                const isSelf = u.id === currentUser.uid;
+                html += `
+                    <tr>
+                        <td><strong>${escapeHtml(u.name || 'Không tên')}</strong>${isSelf ? ' <span style="color:#f59e0b;font-size:0.8rem;">(Bạn)</span>' : ''}${u.isFake ? ' <span style="color:#94a3b8;font-size:0.7rem;">• demo</span>' : ''}</td>
+                        <td>${escapeHtml(u.email || '—')}</td>
+                        <td>${roleBadge(u.role || 'student')}</td>
+                        <td>${statusBadge(!!u.blocked)}</td>
+                        <td>${formatDate(u.createdAt)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-secondary" onclick="openChangeRole('${u.id}')"><i class="fas fa-user-cog"></i> Vai trò</button>
+                            ${u.blocked
+                                ? `<button class="btn btn-sm btn-success" onclick="toggleBlock('${u.id}', false)"><i class="fas fa-unlock"></i> Mở chặn</button>`
+                                : `<button class="btn btn-sm btn-danger" onclick="toggleBlock('${u.id}', true)" ${isSelf ? 'disabled title="Không thể tự chặn mình"' : ''}><i class="fas fa-ban"></i> Chặn</button>`
+                            }
+                        </td>
+                    </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Change Role
+        window.openChangeRole = function(uid) {
+            const u = allUsers.find(x => x.id === uid);
+            if (!u) return;
+            if (u.isFake) {
+                showNotification('Đây là tài khoản demo – chỉ thay đổi trên giao diện.', 'info');
+            }
+            changeRoleUid = uid;
+            document.getElementById('changeRoleUserName').textContent = u.name || u.email || uid;
+            document.getElementById('newRoleSelect').value = u.role || 'student';
+            document.getElementById('changeRoleModal').classList.add('active');
+        };
+        document.getElementById('closeChangeRoleModal').addEventListener('click', () => document.getElementById('changeRoleModal').classList.remove('active'));
+        document.getElementById('cancelChangeRole').addEventListener('click', () => document.getElementById('changeRoleModal').classList.remove('active'));
+        document.getElementById('btnConfirmChangeRole').addEventListener('click', async () => {
+            if (!changeRoleUid) return;
+            const newRole = document.getElementById('newRoleSelect').value;
+            const u = allUsers.find(x => x.id === changeRoleUid);
+            if (u && u.isFake) {
+                u.role = newRole;
+                showNotification('Đã đổi vai trò (demo)!', 'success');
+                document.getElementById('changeRoleModal').classList.remove('active');
+                renderUsersTable();
+                loadAllStats();
+                return;
+            }
+            showLoading('Đang cập nhật vai trò...');
+            try {
+                await db.collection('users').doc(changeRoleUid).update({
+                    role: newRole,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showNotification('Đã đổi vai trò thành công!', 'success');
+                document.getElementById('changeRoleModal').classList.remove('active');
+                loadUsers();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi: ' + err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        window.toggleBlock = async function(uid, block) {
+            if (uid === currentUser.uid) {
+                showNotification('Bạn không thể tự chặn chính mình!', 'warning');
+                return;
+            }
+            const u = allUsers.find(x => x.id === uid);
+            if (u && u.isFake) {
+                u.blocked = block;
+                showNotification(block ? 'Đã chặn tài khoản demo!' : 'Đã mở chặn tài khoản demo!', 'success');
+                renderUsersTable();
+                loadAllStats();
+                return;
+            }
+            const action = block ? 'chặn' : 'mở chặn';
+            if (!confirm(`Bạn chắc chắn muốn ${action} tài khoản này?`)) return;
+            showLoading(`Đang ${action}...`);
+            try {
+                await db.collection('users').doc(uid).update({
+                    blocked: block,
+                    blockedAt: block ? firebase.firestore.FieldValue.serverTimestamp() : null,
+                    blockedBy: block ? currentUser.uid : null
+                });
+                showNotification(`Đã ${action} tài khoản thành công!`, 'success');
+                loadUsers();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi: ' + err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        // ============================================================
+        // EXAMS
+        // ============================================================
+        document.getElementById('btnRefreshExams').addEventListener('click', loadExams);
+        document.getElementById('examSearch').addEventListener('input', renderExamsTable);
+
+        async function loadExams() {
+            const tbody = document.getElementById('examsTableBody');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;">Đang tải...</td></tr>';
+            try {
+                const snap = await db.collection('exams').get();
+                allExams = [];
+                snap.forEach(doc => allExams.push({ id: doc.id, ...doc.data(), isFake: false }));
+                allExams = allExams.concat(FAKE_EXAMS);
+                allExams.sort((a, b) => {
+                    const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+                    const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+                    return tb - ta;
+                });
+                renderExamsTable();
+            } catch (err) {
+                console.error(err);
+                allExams = FAKE_EXAMS.slice();
+                renderExamsTable();
+            }
+        }
+
+        function renderExamsTable() {
+            const search = (document.getElementById('examSearch').value || '').toLowerCase().trim();
+            let filtered = allExams;
+            if (search) {
+                filtered = allExams.filter(e => {
+                    const title = (e.title || '').toLowerCase();
+                    const code = (e.code || '').toLowerCase();
+                    const teacher = (e.teacherName || '').toLowerCase();
+                    return title.includes(search) || code.includes(search) || teacher.includes(search);
+                });
+            }
+            const tbody = document.getElementById('examsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-file-alt"></i>Chưa có đề thi nào</div></td></tr>';
+                return;
+            }
+            let html = '';
+            filtered.forEach(e => {
+                const qCount = e.questions ? e.questions.length : 0;
+                html += `
+                    <tr>
+                        <td><strong>${escapeHtml(e.title || '—')}</strong>${e.isFake ? ' <span style="color:#94a3b8;font-size:0.7rem;">• demo</span>' : ''}</td>
+                        <td><span class="badge" style="background:#fef3c7;color:#b45309;">${escapeHtml(e.code || '—')}</span></td>
+                        <td>${escapeHtml(e.teacherName || '—')}</td>
+                        <td>${subjName(e.subject)} – Lớp ${e.grade || '?'}</td>
+                        <td>${qCount}</td>
+                        <td>${e.duration || 45} phút</td>
+                        <td>${formatDate(e.createdAt)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-secondary" onclick="viewExamDetail('${e.id}')"><i class="fas fa-eye"></i> Xem</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteExam('${e.id}')"><i class="fas fa-trash"></i> Xóa</button>
+                        </td>
+                    </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        window.viewExamDetail = function(examId) {
+            const exam = allExams.find(e => e.id === examId);
+            if (!exam) { showNotification('Không tìm thấy đề', 'error'); return; }
+            document.getElementById('viewExamTitle').textContent = exam.title || 'Đề thi';
+            document.getElementById('viewExamMeta').textContent =
+                `Mã: ${exam.code} • ${subjName(exam.subject)} – Lớp ${exam.grade} • ${exam.questions?.length || 0} câu • ${exam.duration || 45} phút • GV: ${exam.teacherName || '—'}`;
+            const list = document.getElementById('viewExamQuestionsList');
+            const questions = exam.questions || [];
+            if (questions.length === 0) {
+                list.innerHTML = '<div class="empty-state">Đề này chưa có câu hỏi</div>';
+            } else {
+                let html = '';
+                questions.forEach((q, idx) => {
+                    const diffText = q.difficulty === 'easy' ? 'Dễ' : (q.difficulty === 'hard' ? 'Khó' : 'Trung bình');
+                    if (q.type === 'essay') {
+                        html += `
+                            <div class="detail-box essay">
+                                <div style="font-weight:700;margin-bottom:6px;">Câu ${idx + 1} – Tự luận (${q.points || 1} điểm) • ${diffText}</div>
+                                <div style="margin-bottom:8px;">${escapeHtml(q.question)}</div>
+                                <div style="background:#d1fae5;color:#047857;padding:8px 12px;border-radius:8px;font-size:0.9rem;">
+                                    <strong>Đáp án đúng:</strong> ${(q.correctAnswers || []).join(' / ') || 'Chưa có'}
+                                </div>
+                            </div>`;
+                    } else {
+                        let optsHtml = '';
+                        (q.options || []).forEach((o, oi) => {
+                            optsHtml += `<div style="padding:5px 10px;margin-bottom:3px;border-radius:6px;${o.correct ? 'background:#d1fae5;color:#047857;font-weight:600;' : ''}">
+                                ${String.fromCharCode(65 + oi)}. ${escapeHtml(o.text)} ${o.correct ? '<i class="fas fa-check"></i>' : ''}
+                            </div>`;
+                        });
+                        html += `
+                            <div class="detail-box mcq">
+                                <div style="font-weight:700;margin-bottom:6px;">Câu ${idx + 1} – Trắc nghiệm (${q.points || 1} điểm) • ${diffText}</div>
+                                <div style="margin-bottom:8px;">${escapeHtml(q.question)}</div>
+                                <div>${optsHtml}</div>
+                            </div>`;
+                    }
+                });
+                list.innerHTML = html;
+            }
+            document.getElementById('viewExamModal').classList.add('active');
+        };
+        document.getElementById('closeViewExamModal').addEventListener('click', () => document.getElementById('viewExamModal').classList.remove('active'));
+        document.getElementById('btnCloseViewExam').addEventListener('click', () => document.getElementById('viewExamModal').classList.remove('active'));
+
+        window.deleteExam = async function(examId) {
+            const exam = allExams.find(e => e.id === examId);
+            if (exam && exam.isFake) {
+                if (!confirm('Xóa đề demo này?')) return;
+                allExams = allExams.filter(e => e.id !== examId);
+                showNotification('Đã xóa đề demo!', 'success');
+                renderExamsTable();
+                loadAllStats();
+                return;
+            }
+            if (!confirm('Xóa đề này? Tất cả bài làm liên quan sẽ bị ảnh hưởng. Không thể hoàn tác!')) return;
+            showLoading('Đang xóa đề...');
+            try {
+                await db.collection('exams').doc(examId).delete();
+                showNotification('Đã xóa đề thành công!', 'success');
+                loadExams();
+                loadAllStats();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi xóa: ' + err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        // ============================================================
+        // BANKS
+        // ============================================================
+        document.getElementById('btnRefreshBanks').addEventListener('click', loadBanks);
+        document.getElementById('bankSearch').addEventListener('input', renderBanksTable);
+
+        async function loadBanks() {
+            const tbody = document.getElementById('banksTableBody');
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:32px;">Đang tải...</td></tr>';
+            try {
+                const snap = await db.collection('questionBanks').get();
+                allBanks = [];
+                snap.forEach(doc => allBanks.push({ id: doc.id, ...doc.data(), isFake: false }));
+                allBanks = allBanks.concat(FAKE_BANKS);
+                allBanks.sort((a, b) => {
+                    const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+                    const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+                    return tb - ta;
+                });
+                renderBanksTable();
+            } catch (err) {
+                console.error(err);
+                allBanks = FAKE_BANKS.slice();
+                renderBanksTable();
+            }
+        }
+
+        function renderBanksTable() {
+            const search = (document.getElementById('bankSearch').value || '').toLowerCase().trim();
+            let filtered = allBanks;
+            if (search) {
+                filtered = allBanks.filter(b => {
+                    const name = (b.name || '').toLowerCase();
+                    const teacher = (b.teacherName || '').toLowerCase();
+                    return name.includes(search) || teacher.includes(search);
+                });
+            }
+            const tbody = document.getElementById('banksTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-database"></i>Chưa có ngân hàng đề nào</div></td></tr>';
+                return;
+            }
+            let html = '';
+            filtered.forEach(b => {
+                const cnt = b.contents ? b.contents.length : 0;
+                html += `
+                    <tr>
+                        <td><strong>${escapeHtml(b.name || '—')}</strong>${b.isFake ? ' <span style="color:#94a3b8;font-size:0.7rem;">• demo</span>' : ''}</td>
+                        <td>${escapeHtml(b.teacherName || '—')}</td>
+                        <td>${cnt} nội dung</td>
+                        <td>${formatDate(b.createdAt)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-secondary" onclick="viewBankDetail('${b.id}')"><i class="fas fa-eye"></i> Xem</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteBank('${b.id}')"><i class="fas fa-trash"></i> Xóa</button>
+                        </td>
+                    </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        window.viewBankDetail = function(bankId) {
+            const bank = allBanks.find(b => b.id === bankId);
+            if (!bank) { showNotification('Không tìm thấy ngân hàng đề', 'error'); return; }
+            document.getElementById('viewBankTitle').textContent = bank.name || 'Ngân hàng đề';
+            document.getElementById('viewBankMeta').textContent =
+                `GV: ${bank.teacherName || '—'} • ${(bank.contents || []).length} nội dung • Tạo: ${formatDate(bank.createdAt)}`;
+            const list = document.getElementById('viewBankContentList');
+            const contents = bank.contents || [];
+            if (contents.length === 0) {
+                list.innerHTML = '<div class="empty-state">Ngân hàng đề trống</div>';
+            } else {
+                let html = '';
+                contents.forEach((c, idx) => {
+                    if (c.type === 'essay') {
+                        html += `
+                            <div class="detail-box essay">
+                                <div style="font-weight:700;margin-bottom:6px;">${idx + 1}. Tự luận (${c.points || 1} điểm)</div>
+                                <div style="margin-bottom:6px;">${escapeHtml(c.question)}</div>
+                                <div style="background:#d1fae5;color:#047857;padding:6px 10px;border-radius:6px;font-size:0.88rem;">
+                                    <strong>Đáp án:</strong> ${(c.correctAnswers || []).join(' / ')}
+                                </div>
+                            </div>`;
+                    } else {
+                        const opts = (c.options || []).map((o, i) =>
+                            `${String.fromCharCode(65 + i)}. ${escapeHtml(o.text)}${o.correct ? ' ✓' : ''}`
+                        ).join(' | ');
+                        html += `
+                            <div class="detail-box mcq">
+                                <div style="font-weight:700;margin-bottom:6px;">${idx + 1}. Trắc nghiệm (${c.points || 1} điểm)</div>
+                                <div style="margin-bottom:6px;">${escapeHtml(c.question)}</div>
+                                <div style="font-size:0.88rem;color:#4b5563;">${opts}</div>
+                            </div>`;
+                    }
+                });
+                list.innerHTML = html;
+            }
+            document.getElementById('viewBankModal').classList.add('active');
+        };
+        document.getElementById('closeViewBankModal').addEventListener('click', () => document.getElementById('viewBankModal').classList.remove('active'));
+        document.getElementById('btnCloseViewBank').addEventListener('click', () => document.getElementById('viewBankModal').classList.remove('active'));
+
+        window.deleteBank = async function(bankId) {
+            const bank = allBanks.find(b => b.id === bankId);
+            if (bank && bank.isFake) {
+                if (!confirm('Xóa ngân hàng đề demo này?')) return;
+                allBanks = allBanks.filter(b => b.id !== bankId);
+                showNotification('Đã xóa ngân hàng đề demo!', 'success');
+                renderBanksTable();
+                loadAllStats();
+                return;
+            }
+            if (!confirm('Xóa ngân hàng đề này? Không thể hoàn tác!')) return;
+            showLoading('Đang xóa...');
+            try {
+                await db.collection('questionBanks').doc(bankId).delete();
+                showNotification('Đã xóa ngân hàng đề!', 'success');
+                loadBanks();
+                loadAllStats();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi: ' + err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+
+        // ============================================================
+        // SUBMISSIONS
+        // ============================================================
+        document.getElementById('btnRefreshSubs').addEventListener('click', loadSubmissions);
+        document.getElementById('subSearch').addEventListener('input', renderSubsTable);
+        document.getElementById('subStatusFilter').addEventListener('change', renderSubsTable);
+
+        async function loadSubmissions() {
+            const tbody = document.getElementById('subsTableBody');
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;">Đang tải...</td></tr>';
+            try {
+                const snap = await db.collection('exam_submissions').get();
+                allSubs = [];
+                snap.forEach(doc => allSubs.push({ id: doc.id, ...doc.data(), isFake: false }));
+                allSubs = allSubs.concat(FAKE_SUBS);
+                allSubs.sort((a, b) => {
+                    const ta = a.submittedAt && a.submittedAt.toDate ? a.submittedAt.toDate().getTime() : 0;
+                    const tb = b.submittedAt && b.submittedAt.toDate ? b.submittedAt.toDate().getTime() : 0;
+                    return tb - ta;
+                });
+                renderSubsTable();
+            } catch (err) {
+                console.error(err);
+                allSubs = FAKE_SUBS.slice();
+                renderSubsTable();
+            }
+        }
+
+        function renderSubsTable() {
+            const search = (document.getElementById('subSearch').value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('subStatusFilter').value;
+            let filtered = allSubs.filter(s => {
+                if (statusFilter && s.status !== statusFilter) return false;
+                if (search) {
+                    const name = (s.studentName || '').toLowerCase();
+                    const title = (s.examTitle || '').toLowerCase();
+                    const code = (s.examCode || '').toLowerCase();
+                    if (!name.includes(search) && !title.includes(search) && !code.includes(search)) return false;
+                }
+                return true;
+            });
+            const tbody = document.getElementById('subsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-clipboard-list"></i>Chưa có bài làm nào</div></td></tr>';
+                return;
+            }
+            let html = '';
+            filtered.forEach(s => {
+                let statusHtml = '';
+                if (s.status === 'graded') statusHtml = '<span class="badge badge-graded">Đã chấm</span>';
+                else if (s.status === 'ai_graded') statusHtml = '<span class="badge badge-ai">AI đã chấm</span>';
+                else statusHtml = '<span class="badge badge-pending">Chờ chấm</span>';
+                const scoreText = s.totalScore != null ? `${s.totalScore}/${s.maxScore || '?'}` : '—';
+                html += `
+                    <tr>
+                        <td><strong>${escapeHtml(s.studentName || '—')}</strong>${s.isFake ? ' <span style="color:#94a3b8;font-size:0.7rem;">• demo</span>' : ''}</td>
+                        <td>${escapeHtml(s.examTitle || '—')}</td>
+                        <td><span class="badge" style="background:#fef3c7;color:#b45309;">${escapeHtml(s.examCode || '—')}</span></td>
+                        <td><strong>${scoreText}</strong></td>
+                        <td>${statusHtml}</td>
+                        <td>${formatDate(s.submittedAt)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-secondary" onclick="viewSubDetail('${s.id}')"><i class="fas fa-eye"></i> Xem</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteSubmission('${s.id}')"><i class="fas fa-trash"></i> Xóa</button>
+                        </td>
+                    </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        window.viewSubDetail = async function(subId) {
+            const sub = allSubs.find(s => s.id === subId);
+            if (!sub) { showNotification('Không tìm thấy bài làm', 'error'); return; }
+            showLoading('Đang tải chi tiết...');
+            try {
+                let exam = null;
+                if (sub.examId) {
+                    exam = allExams.find(e => e.id === sub.examId);
+                    if (!exam && !sub.isFake) {
+                        const examDoc = await db.collection('exams').doc(sub.examId).get();
+                        if (examDoc.exists) exam = { id: examDoc.id, ...examDoc.data() };
+                    }
+                }
+                document.getElementById('viewSubMeta').innerHTML = `
+                    <strong>Học sinh:</strong> ${escapeHtml(sub.studentName || '—')}<br>
+                    <strong>Đề:</strong> ${escapeHtml(sub.examTitle || '—')} (${escapeHtml(sub.examCode || '')})<br>
+                    <strong>Điểm:</strong> ${sub.totalScore != null ? sub.totalScore : '—'}/${sub.maxScore || '?'} •
+                    <strong>Trạng thái:</strong> ${sub.status || 'pending'} •
+                    <strong>Nộp lúc:</strong> ${formatDate(sub.submittedAt)}
+                `;
+                const container = document.getElementById('viewSubContent');
+                const answers = sub.answers || {};
+                const scores = sub.questionScores || {};
+                const feedbacks = sub.feedbacks || {};
+                if (exam && exam.questions) {
+                    let html = '';
+                    exam.questions.forEach((q, idx) => {
+                        const ans = answers[q.id] || answers[idx] || (sub.isFake ? (Math.random() > 0.3 ? 'Câu trả lời mẫu của học sinh' : '') : '');
+                        const sc = scores[q.id] != null ? scores[q.id] : (scores[idx] != null ? scores[idx] : (sub.isFake ? Math.floor(Math.random() * ((q.points || 1) + 1)) : '—'));
+                        const fb = feedbacks[q.id] || feedbacks[idx] || (sub.isFake && Math.random() > 0.6 ? 'Bài làm tốt, cần chú ý chi tiết hơn.' : '');
+                        html += `
+                            <div class="detail-box ${q.type === 'essay' ? 'essay' : 'mcq'}">
+                                <div style="font-weight:700;margin-bottom:6px;">Câu ${idx + 1} (${q.points || 1} điểm) – Điểm đạt: ${sc}</div>
+                                <div style="margin-bottom:6px;">${escapeHtml(q.question)}</div>
+                                <div style="color:#4b5563;margin-bottom:4px;"><strong>Học sinh trả lời:</strong> ${escapeHtml(String(ans)) || '<em>Không trả lời</em>'}</div>
+                                ${fb ? `<div style="color:#7c3aed;"><strong>Nhận xét:</strong> ${escapeHtml(fb)}</div>` : ''}
+                            </div>`;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    let html = '<p style="color:#6b7280;margin-bottom:12px;">Không tải được đề gốc. Hiển thị câu trả lời thô:</p>';
+                    Object.keys(answers).forEach((qid, idx) => {
+                        html += `
+                            <div class="detail-box">
+                                <div style="font-weight:700;">Câu ${idx + 1} (ID: ${qid})</div>
+                                <div>${escapeHtml(String(answers[qid]))}</div>
+                            </div>`;
+                    });
+                    container.innerHTML = html || '<div class="empty-state">Không có dữ liệu trả lời</div>';
+                }
+                document.getElementById('viewSubModal').classList.add('active');
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi tải chi tiết: ' + err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+        document.getElementById('closeViewSubModal').addEventListener('click', () => document.getElementById('viewSubModal').classList.remove('active'));
+        document.getElementById('btnCloseViewSub').addEventListener('click', () => document.getElementById('viewSubModal').classList.remove('active'));
+
+        window.deleteSubmission = async function(subId) {
+            const sub = allSubs.find(s => s.id === subId);
+            if (sub && sub.isFake) {
+                if (!confirm('Xóa bài làm demo này?')) return;
+                allSubs = allSubs.filter(s => s.id !== subId);
+                showNotification('Đã xóa bài làm demo!', 'success');
+                renderSubsTable();
+                loadAllStats();
+                return;
+            }
+            if (!confirm('Xóa bài làm này? Không thể hoàn tác!')) return;
+            showLoading('Đang xóa...');
+            try {
+                await db.collection('exam_submissions').doc(subId).delete();
+                showNotification('Đã xóa bài làm!', 'success');
+                loadSubmissions();
+                loadAllStats();
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi: ' + err.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        };
+    </script>
+</body>
+</html>
