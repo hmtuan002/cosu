@@ -217,6 +217,76 @@
             border-left: 4px solid #ef4444;
         }
 
+        /* ========== ROLE SELECTOR ========== */
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .role-option {
+            position: relative;
+            cursor: pointer;
+        }
+        .role-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .role-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px 12px;
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            background: white;
+            transition: all 0.25s;
+            cursor: pointer;
+            margin: 0;
+            text-align: center;
+        }
+        .role-option label i {
+            font-size: 1.6rem;
+            color: var(--gray-400);
+            transition: all 0.25s;
+        }
+        .role-option label span {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--gray-600);
+            transition: all 0.25s;
+        }
+        .role-option label small {
+            font-size: 0.72rem;
+            color: var(--gray-400);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .role-option input[type="radio"]:checked + label {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            box-shadow: 0 0 0 4px rgba(245,158,11,0.15);
+        }
+        .role-option input[type="radio"]:checked + label i {
+            color: var(--primary-dark);
+        }
+        .role-option input[type="radio"]:checked + label span {
+            color: var(--primary-dark);
+        }
+        .role-option.teacher-opt input[type="radio"]:checked + label {
+            border-color: var(--purple);
+            background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+            box-shadow: 0 0 0 4px rgba(139,92,246,0.15);
+        }
+        .role-option.teacher-opt input[type="radio"]:checked + label i,
+        .role-option.teacher-opt input[type="radio"]:checked + label span {
+            color: #7c3aed;
+        }
+
         /* ========== DASHBOARD ========== */
         .dashboard {
             min-height: 100vh;
@@ -573,6 +643,11 @@
             .map-btn { margin-left: 0; margin-top: 16px; }
             .top-bar { flex-direction: column; align-items: flex-start; }
             .user-info { width: 100%; justify-content: space-between; }
+            .role-selector { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .role-option label { padding: 14px 8px; }
+            .role-option label i { font-size: 1.3rem; }
+            .role-option label span { font-size: 0.82rem; }
+            .role-option label small { font-size: 0.65rem; }
         }
     </style>
 </head>
@@ -633,6 +708,27 @@
                 <div class="form-group">
                     <label>Xác nhận mật khẩu</label>
                     <input type="password" id="regPassword2" placeholder="Nhập lại mật khẩu">
+                </div>
+                <div class="form-group">
+                    <label>Bạn là</label>
+                    <div class="role-selector">
+                        <div class="role-option student-opt">
+                            <input type="radio" name="regRole" id="roleStudent" value="student" checked>
+                            <label for="roleStudent">
+                                <i class="fas fa-user-graduate"></i>
+                                <span>Học sinh</span>
+                                <small>Làm bài, học tập</small>
+                            </label>
+                        </div>
+                        <div class="role-option teacher-opt">
+                            <input type="radio" name="regRole" id="roleTeacher" value="teacher">
+                            <label for="roleTeacher">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>Giáo viên</span>
+                                <small>Tạo đề, quản lý lớp</small>
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <button class="btn" id="btnRegister">
                     <i class="fas fa-user-plus"></i> Đăng ký
@@ -866,7 +962,7 @@
 
             let roleText = 'Học sinh';
             if (role === 'teacher') roleText = 'Giáo viên';
-            if (role === 'admin') roleText = 'Quản trị viên';
+            if (role === 'admin') roleText = 'Quản trị viên (Admin)';
             document.getElementById('userRole').textContent = roleText;
 
             // Hiện nút Admin nếu là admin
@@ -929,6 +1025,10 @@
             const password2 = document.getElementById('regPassword2').value;
             const errBox = document.getElementById('registerError');
 
+            // Lấy vai trò được chọn
+            const roleSelected = document.querySelector('input[name="regRole"]:checked');
+            const selectedRole = roleSelected ? roleSelected.value : 'student';
+
             if (!name || !email || !password) {
                 errBox.textContent = 'Vui lòng điền đầy đủ thông tin.';
                 errBox.style.display = 'block';
@@ -948,15 +1048,41 @@
             showLoading('Đang tạo tài khoản...');
             errBox.style.display = 'none';
             try {
+                // Tạo tài khoản Firebase Auth trước
                 const cred = await auth.createUserWithEmailAndPassword(email, password);
-                // Lưu profile
+
+                // ========== KIỂM TRA ADMIN ĐẦU TIÊN ==========
+                // Kiểm tra xem đã có admin nào trong hệ thống chưa
+                let finalRole = selectedRole;
+                try {
+                    const adminSnap = await db.collection('users')
+                        .where('role', '==', 'admin')
+                        .limit(1)
+                        .get();
+
+                    // Nếu chưa có admin nào → tài khoản đầu tiên này thành admin
+                    if (adminSnap.empty) {
+                        finalRole = 'admin';
+                    }
+                } catch (checkErr) {
+                    console.warn('Không thể kiểm tra admin, dùng vai trò đã chọn:', checkErr);
+                }
+
+                // Lưu profile với vai trò phù hợp
                 await db.collection('users').doc(cred.user.uid).set({
                     name: name,
                     email: email,
-                    role: 'student',
+                    role: finalRole,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
-                showNotification('Đăng ký thành công! Chào mừng bạn đến LOHA.', 'success');
+
+                if (finalRole === 'admin') {
+                    showNotification('🎉 Đăng ký thành công! Bạn là ADMIN đầu tiên của hệ thống!', 'success');
+                } else if (finalRole === 'teacher') {
+                    showNotification('Đăng ký thành công! Chào mừng Giáo viên đến LOHA.', 'success');
+                } else {
+                    showNotification('Đăng ký thành công! Chào mừng Học sinh đến LOHA.', 'success');
+                }
             } catch (err) {
                 hideLoading();
                 let msg = 'Đăng ký thất bại. Vui lòng thử lại.';
