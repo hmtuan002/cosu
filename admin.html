@@ -935,21 +935,36 @@
                     const doc = await db.collection('users').doc(user.uid).get();
                     if (doc.exists) {
                         currentUserProfile = doc.data();
+
+                        // Nếu bị chặn → đăng xuất
+                        if (currentUserProfile.blocked) {
+                            await auth.signOut();
+                            hideLoading();
+                            showNeedLoginPage();
+                            showNotification('Tài khoản của bạn đã bị chặn.', 'error');
+                            return;
+                        }
                     } else {
-                        // Tài khoản đầu tiên → tự nâng Admin
+                        // Profile chưa tồn tại → kiểm tra admin đầu tiên
+                        let role = 'student';
+                        const adminSnap = await db.collection('users').where('role', '==', 'admin').limit(1).get();
+                        if (adminSnap.empty) {
+                            role = 'admin'; // Tài khoản đầu tiên → admin
+                        }
                         currentUserProfile = {
-                            name: user.email ? user.email.split('@')[0] : 'Admin',
-                            role: 'admin',
+                            name: user.email ? user.email.split('@')[0] : 'Người dùng',
+                            role: role,
                             email: user.email || '',
                             createdAt: firebase.firestore.FieldValue.serverTimestamp()
                         };
                         await db.collection('users').doc(user.uid).set(currentUserProfile);
                     }
 
+                    // Kiểm tra quyền admin
                     if (currentUserProfile.role === 'admin') {
                         showAdminDashboard();
                     } else {
-                        // Kiểm tra nếu chưa có admin nào → nâng cấp
+                        // Nếu chưa có admin nào → tự nâng cấp người đầu tiên
                         const adminSnap = await db.collection('users').where('role', '==', 'admin').limit(1).get();
                         if (adminSnap.empty) {
                             await db.collection('users').doc(user.uid).update({ role: 'admin' });
@@ -984,7 +999,7 @@
         function showAdminDashboard() {
             hideAllPages();
             document.getElementById('adminDashboard').classList.remove('hidden');
-            document.getElementById('adminWelcome').textContent = `Xin chào ${currentUserProfile?.name || 'Admin'}!`;
+            document.getElementById('adminWelcome').textContent = `Xin chào ${currentUserProfile?.name || 'Admin'}! (Admin có đầy đủ chức năng Giáo viên)`;
             hideLoading();
             loadAllStats();
             loadUsers();
@@ -1563,26 +1578,20 @@
                             <div class="detail-box ${q.type === 'essay' ? 'essay' : 'mcq'}">
                                 <div style="font-weight:700;margin-bottom:6px;">Câu ${idx + 1} (${q.points || 1} điểm) – Điểm đạt: ${sc}</div>
                                 <div style="margin-bottom:6px;">${escapeHtml(q.question)}</div>
-                                <div style="color:#4b5563;margin-bottom:4px;"><strong>Học sinh trả lời:</strong> ${escapeHtml(String(ans)) || '<em>Không trả lời</em>'}</div>
-                                ${fb ? `<div style="color:#7c3aed;"><strong>Nhận xét:</strong> ${escapeHtml(fb)}</div>` : ''}
+                                <div style="color:#374151;background:white;padding:8px 12px;border-radius:8px;margin-bottom:6px;">
+                                    <strong>Trả lời:</strong> ${escapeHtml(ans || '(Không trả lời)')}
+                                </div>
+                                ${fb ? `<div style="background:#dbeafe;color:#1d4ed8;padding:8px 12px;border-radius:8px;font-size:0.9rem;"><strong>Nhận xét:</strong> ${escapeHtml(fb)}</div>` : ''}
                             </div>`;
                     });
                     container.innerHTML = html;
                 } else {
-                    let html = '<p style="color:#6b7280;margin-bottom:12px;">Không tải được đề gốc. Hiển thị câu trả lời thô:</p>';
-                    Object.keys(answers).forEach((qid, idx) => {
-                        html += `
-                            <div class="detail-box">
-                                <div style="font-weight:700;">Câu ${idx + 1} (ID: ${qid})</div>
-                                <div>${escapeHtml(String(answers[qid]))}</div>
-                            </div>`;
-                    });
-                    container.innerHTML = html || '<div class="empty-state">Không có dữ liệu trả lời</div>';
+                    container.innerHTML = '<div class="empty-state">Không tìm thấy đề thi gốc</div>';
                 }
                 document.getElementById('viewSubModal').classList.add('active');
             } catch (err) {
                 console.error(err);
-                showNotification('Lỗi tải chi tiết: ' + err.message, 'error');
+                showNotification('Lỗi tải chi tiết', 'error');
             } finally {
                 hideLoading();
             }
