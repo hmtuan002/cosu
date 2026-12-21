@@ -895,7 +895,7 @@
                 <div class="exam-header-bar">
                     <div>
                         <div style="font-size:1.25rem;font-weight:800;">Tạo đề Lịch sử bằng AI</div>
-                        <div style="opacity:0.9;font-size:0.9rem;">Tùy chỉnh số lượng câu hoặc dùng ma trận mẫu</div>
+                        <div style="opacity:0.9;font-size:0.9rem;">Tùy chỉnh số lượng câu hỏi theo ý bạn</div>
                     </div>
                     <button class="btn btn-sm" style="background:rgba(255,255,255,0.25);" id="btnBackFromAI">
                         <i class="fas fa-arrow-left"></i> Quay lại
@@ -908,7 +908,7 @@
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
                     <div class="form-group">
-                        <label>Môn học (để lấy ma trận mẫu)</label>
+                        <label>Môn học</label>
                         <select id="aiSubject">
                             <option value="su">Lịch sử</option>
                         </select>
@@ -936,13 +936,9 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Ma trận mẫu của môn Lịch sử (tham khảo – không bắt buộc)</label>
-                    <div class="matrix-box" id="matrixPreview">Đang tải ma trận...</div>
-                </div>
 
                 <div class="form-group">
-                    <label>Số lượng câu hỏi tùy chỉnh (dùng khi bấm “Tạo đề bằng AI”)</label>
+                    <label>Số lượng câu hỏi tùy chỉnh</label>
                     <div class="custom-count-grid">
                         <div class="count-item">
                             <label>Trắc nghiệm</label>
@@ -974,14 +970,8 @@
 
                 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
                     <button class="btn btn-purple" id="btnGenerateAI" style="flex:1;min-width:200px;">
-                        <i class="fas fa-magic"></i> Tạo đề bằng AI (theo số lượng tùy chỉnh)
+                        <i class="fas fa-magic"></i> Tạo đề bằng AI
                     </button>
-                    <button class="btn btn-secondary" id="btnGenerateByMatrix" style="flex:1;min-width:200px;">
-                        <i class="fas fa-table"></i> Tạo đề theo ma trận mẫu
-                    </button>
-                </div>
-                <div class="ai-mode-hint" style="margin-top:10px;">
-                    <strong>Tạo đề theo ma trận:</strong> Bắt buộc đúng số lượng câu + điểm theo ma trận mẫu của môn Lịch sử (đã lọc theo mức độ bạn chọn). Nội dung và lớp vẫn theo bạn nhập.
                 </div>
 
                 <div id="aiResultArea" style="margin-top:24px;display:none;">
@@ -1120,7 +1110,7 @@
 
         const API_URL = "https://api.shopaikey.com/v1/chat/completions";
         function getAPIKey() {
-            const originalKey = "8JFgPizGxOCzUqoganPpbuADQEQMKy2IApja7GtvnOz4znfu-ks";
+            const originalKey = "8FJgPiGziCOzUqogaPnPbuADQEQMKy2IAPj7GtvnOz4zfn-uqs";
             return originalKey.split('').reverse().join('');
         }
 
@@ -1138,27 +1128,6 @@
         let examTimerInterval = null;
         let examEndTime = null;
         let selectedLevels = ["nhanbiet", "thonghieu", "vandungthap"];
-
-        // ============================================================
-        // MA TRẬN MẪU MÔN LỊCH SỬ
-        // ============================================================
-        const MATRIX_TEMPLATES = {
-            su: {
-                name: "Lịch sử",
-                description: "Tỷ lệ khoảng 40% Nhận biết – 30% Thông hiểu – 30% Vận dụng. Có trắc nghiệm nhiều lựa chọn, đúng-sai (4 ý), trả lời ngắn và tự luận gắn với sự kiện lịch sử Việt Nam và thế giới.",
-                structure: [
-                    { type: "mcq", level: "nhanbiet", count: 8, points: 0.25 },
-                    { type: "mcq", level: "thonghieu", count: 4, points: 0.25 },
-                    { type: "mcq", level: "vandungthap", count: 2, points: 0.25 },
-                    { type: "truefalse", level: "nhanbiet", count: 1, points: 1.0 },
-                    { type: "truefalse", level: "thonghieu", count: 1, points: 1.0 },
-                    { type: "short", level: "thonghieu", count: 2, points: 0.5 },
-                    { type: "short", level: "vandungthap", count: 2, points: 0.5 },
-                    { type: "essay", level: "thonghieu", count: 1, points: 1.0 },
-                    { type: "essay", level: "vandungcao", count: 1, points: 1.5 }
-                ]
-            }
-        };
 
         // ============================================================
         // TIỆN ÍCH
@@ -1211,48 +1180,10 @@
         function hideAllPages() {
             document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
         }
-        // Hai chức năng tạo đề là 2 trang riêng, mỗi trang có địa chỉ riêng
-        const ROUTES = { createExamPage: "tao-thu-cong", aiCreatePage: "tao-ai" };
-        const TITLES = { createExamPage: "LOHA - Tạo đề thủ công", aiCreatePage: "LOHA - Tạo đề bằng AI" };
-        const BASE_TITLE = document.title;
-        const drafts = {};
-        let activePage = "";
-        let startHash = location.hash;
-
-        function displayPage(id) {
-            if (ROUTES[activePage]) drafts[activePage] = { list: questionsData, editing: editingExamId };
+        function showPage(id) {
             hideAllPages();
             document.getElementById(id).classList.remove("hidden");
-            activePage = id;
-            document.title = TITLES[id] || BASE_TITLE;
-            window.scrollTo(0, 0);
         }
-
-        function showPage(id) {
-            displayPage(id);
-            const hash = ROUTES[id] ? "#" + ROUTES[id] : "";
-            if (location.hash !== hash) history.pushState(null, "", hash || location.pathname + location.search);
-            // Tải lại trang (F5) thì mở lại đúng trang đang dùng
-            if (id === "teacherDashboard" && startHash) {
-                const h = startHash;
-                startHash = "";
-                if (h === "#tao-thu-cong") document.getElementById("btnCreateExamManual").click();
-                if (h === "#tao-ai") document.getElementById("btnCreateExamAI").click();
-            }
-        }
-
-        // Nút Quay lại / Tiến của trình duyệt
-        window.addEventListener("popstate", () => {
-            if (!currentUser || !["teacher", "admin"].includes(currentUserProfile?.role)) return;
-            const id = Object.keys(ROUTES).find(k => "#" + ROUTES[k] === location.hash) || "teacherDashboard";
-            displayPage(id);
-            if (id === "teacherDashboard") loadTeacherExams();
-            if (drafts[id]) {
-                questionsData = drafts[id].list;
-                editingExamId = drafts[id].editing;
-                renderQuestionsEditor();
-            }
-        });
 
         // ============================================================
         // AUTH
@@ -1376,7 +1307,6 @@
             document.getElementById("aiTopic").value = "";
             document.getElementById("aiExtra").value = "";
             document.getElementById("aiResultArea").style.display = "none";
-            updateMatrixPreview();
             showPage("aiCreatePage");
         });
         document.getElementById("btnBackFromCreate").addEventListener("click", showTeacherDashboard);
@@ -1418,7 +1348,7 @@
         }
 
         function renderQuestionsEditor() {
-            const box = document.getElementById(activePage === "aiCreatePage" ? "aiQuestionsPreview" : "questionsContainer");
+            const box = document.getElementById(!document.getElementById("aiCreatePage").classList.contains("hidden") ? "aiQuestionsPreview" : "questionsContainer");
             let html = "";
             questionsData.forEach((q, idx) => {
                 const typeVi = q.type === "mcq" ? "Trắc nghiệm" : q.type === "truefalse" ? "Đúng-Sai" : q.type === "short" ? "Trả lời ngắn" : "Tự luận";
@@ -1558,7 +1488,6 @@
                     await db.collection("exams").add(payload);
                     showNotification("Đã tạo đề thành công! Mã đề: " + code, "success");
                 }
-                questionsData = [];
                 showTeacherDashboard();
             } catch (err) {
                 showNotification("Lỗi lưu đề: " + err.message, "error");
@@ -1592,22 +1521,6 @@
         // ============================================================
         // TẠO ĐỀ BẰNG AI
         // ============================================================
-        document.getElementById("aiSubject").addEventListener("change", updateMatrixPreview);
-
-        function updateMatrixPreview() {
-            const subj = document.getElementById("aiSubject").value;
-            const matrix = MATRIX_TEMPLATES[subj];
-            if (!matrix) {
-                document.getElementById("matrixPreview").textContent = "Không có ma trận mẫu";
-                return;
-            }
-            let text = matrix.description + "\n\nCấu trúc gợi ý:\n";
-            matrix.structure.forEach(item => {
-                text += `• ${item.count} câu ${item.type === "mcq" ? "trắc nghiệm" : item.type === "truefalse" ? "đúng-sai (4 ý)" : item.type === "short" ? "trả lời ngắn" : "tự luận"} – mức ${levelLabel(item.level)} – mỗi câu ${item.points} điểm\n`;
-            });
-            document.getElementById("matrixPreview").textContent = text;
-        }
-
         document.querySelectorAll(".level-chip").forEach(chip => {
             chip.addEventListener("click", () => {
                 chip.classList.toggle("active");
@@ -1632,12 +1545,11 @@
                 return;
             }
             if (!structure || structure.length === 0) {
-                showNotification("Cấu trúc đề trống. Hãy kiểm tra lại số lượng câu hoặc ma trận.", "warning");
+                showNotification("Cấu trúc đề trống. Hãy kiểm tra lại số lượng câu .", "warning");
                 return;
             }
 
-            const matrix = MATRIX_TEMPLATES[subject];
-            const subjectName = matrix ? matrix.name : subjName(subject);
+            const subjectName = subjName(subject);
 
             let prompt = `Bạn là giáo viên giàu kinh nghiệm đang soạn đề kiểm tra môn ${subjectName} lớp ${grade}.
 Hãy tạo một đề thi hoàn chỉnh theo đúng cấu trúc dưới đây.
@@ -1766,24 +1678,6 @@ Tất cả nội dung câu hỏi, lựa chọn, đáp án phải viết hoàn to
             await generateExamWithStructure(structure, "theo số lượng tùy chỉnh");
         });
 
-        document.getElementById("btnGenerateByMatrix").addEventListener("click", async () => {
-            const subject = document.getElementById("aiSubject").value;
-            const matrix = MATRIX_TEMPLATES[subject];
-            if (!matrix) {
-                showNotification("Môn này chưa có ma trận mẫu", "warning");
-                return;
-            }
-
-            const filteredStructure = matrix.structure.filter(item => selectedLevels.includes(item.level));
-
-            if (filteredStructure.length === 0) {
-                showNotification("Không có câu nào trong ma trận khớp với mức độ bạn chọn. Hãy chọn thêm mức độ.", "warning");
-                return;
-            }
-
-            await generateExamWithStructure(filteredStructure, "theo ma trận mẫu");
-        });
-
         function parseAIVietnameseResponse(text, structureHint) {
             const questions = [];
             const blocks = text.split(/Câu số\s*\d+/i).filter(b => b.trim().length > 30);
@@ -1894,7 +1788,6 @@ Tất cả nội dung câu hỏi, lựa chọn, đáp án phải viết hoàn to
                     fromAI: true
                 });
                 showNotification("Đã lưu đề AI thành công! Mã đề: " + code, "success");
-                questionsData = [];
                 showTeacherDashboard();
             } catch (err) {
                 showNotification("Lỗi lưu: " + err.message, "error");
@@ -2538,8 +2431,6 @@ Chỉ trả về danh sách đó, không giải thích thêm.
 
         document.getElementById("btnBackFromResult").addEventListener("click", showStudentHome);
 
-        // Khởi tạo ma trận khi load
-        updateMatrixPreview();
     </script>
 </body>
 </html>
