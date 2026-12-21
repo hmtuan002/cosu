@@ -1211,10 +1211,48 @@
         function hideAllPages() {
             document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
         }
-        function showPage(id) {
+        // Hai chức năng tạo đề là 2 trang riêng, mỗi trang có địa chỉ riêng
+        const ROUTES = { createExamPage: "tao-thu-cong", aiCreatePage: "tao-ai" };
+        const TITLES = { createExamPage: "LOHA - Tạo đề thủ công", aiCreatePage: "LOHA - Tạo đề bằng AI" };
+        const BASE_TITLE = document.title;
+        const drafts = {};
+        let activePage = "";
+        let startHash = location.hash;
+
+        function displayPage(id) {
+            if (ROUTES[activePage]) drafts[activePage] = { list: questionsData, editing: editingExamId };
             hideAllPages();
             document.getElementById(id).classList.remove("hidden");
+            activePage = id;
+            document.title = TITLES[id] || BASE_TITLE;
+            window.scrollTo(0, 0);
         }
+
+        function showPage(id) {
+            displayPage(id);
+            const hash = ROUTES[id] ? "#" + ROUTES[id] : "";
+            if (location.hash !== hash) history.pushState(null, "", hash || location.pathname + location.search);
+            // Tải lại trang (F5) thì mở lại đúng trang đang dùng
+            if (id === "teacherDashboard" && startHash) {
+                const h = startHash;
+                startHash = "";
+                if (h === "#tao-thu-cong") document.getElementById("btnCreateExamManual").click();
+                if (h === "#tao-ai") document.getElementById("btnCreateExamAI").click();
+            }
+        }
+
+        // Nút Quay lại / Tiến của trình duyệt
+        window.addEventListener("popstate", () => {
+            if (!currentUser || !["teacher", "admin"].includes(currentUserProfile?.role)) return;
+            const id = Object.keys(ROUTES).find(k => "#" + ROUTES[k] === location.hash) || "teacherDashboard";
+            displayPage(id);
+            if (id === "teacherDashboard") loadTeacherExams();
+            if (drafts[id]) {
+                questionsData = drafts[id].list;
+                editingExamId = drafts[id].editing;
+                renderQuestionsEditor();
+            }
+        });
 
         // ============================================================
         // AUTH
@@ -1380,7 +1418,7 @@
         }
 
         function renderQuestionsEditor() {
-            const box = document.getElementById("questionsContainer");
+            const box = document.getElementById(activePage === "aiCreatePage" ? "aiQuestionsPreview" : "questionsContainer");
             let html = "";
             questionsData.forEach((q, idx) => {
                 const typeVi = q.type === "mcq" ? "Trắc nghiệm" : q.type === "truefalse" ? "Đúng-Sai" : q.type === "short" ? "Trả lời ngắn" : "Tự luận";
@@ -1520,6 +1558,7 @@
                     await db.collection("exams").add(payload);
                     showNotification("Đã tạo đề thành công! Mã đề: " + code, "success");
                 }
+                questionsData = [];
                 showTeacherDashboard();
             } catch (err) {
                 showNotification("Lỗi lưu đề: " + err.message, "error");
@@ -1827,29 +1866,7 @@ Tất cả nội dung câu hỏi, lựa chọn, đáp án phải viết hoàn to
         }
 
         function renderAIPreview() {
-            const box = document.getElementById("aiQuestionsPreview");
-            let html = "";
-            questionsData.forEach((q, idx) => {
-                const typeVi = q.type === "mcq" ? "Trắc nghiệm" : q.type === "truefalse" ? "Đúng-Sai" : q.type === "short" ? "Trả lời ngắn" : "Tự luận";
-                html += `<div class="question-item" style="margin-bottom:12px;">
-                    <div class="question-item-header">Câu ${idx + 1} – ${typeVi} (${q.points} điểm) – ${levelLabel(q.level)}</div>
-                    <div style="margin-bottom:8px;">${escapeHtml(q.question)}</div>`;
-                if (q.type === "mcq") {
-                    (q.options || []).forEach((o, i) => {
-                        html += `<div style="padding:4px 0;">${String.fromCharCode(65 + i)}. ${escapeHtml(o.text)} ${o.correct ? '<strong style="color:#059669;">(Đúng)</strong>' : ""}</div>`;
-                    });
-                } else if (q.type === "truefalse") {
-                    (q.statements || []).forEach((s, i) => {
-                        html += `<div style="padding:4px 0;">${String.fromCharCode(97 + i)}) ${escapeHtml(s.text)} – <strong>${s.correct ? "Đúng" : "Sai"}</strong></div>`;
-                    });
-                } else if (q.type === "short") {
-                    html += `<div>Đáp án: <strong>${escapeHtml(q.shortAnswer)}</strong></div>`;
-                } else {
-                    html += `<div style="color:#64748b;">Đáp án mẫu: ${escapeHtml((q.correctAnswers || []).join(" / "))}</div>`;
-                }
-                html += `</div>`;
-            });
-            box.innerHTML = html;
+            renderQuestionsEditor();
         }
 
         document.getElementById("btnSaveAIExam").addEventListener("click", async () => {
@@ -1877,6 +1894,7 @@ Tất cả nội dung câu hỏi, lựa chọn, đáp án phải viết hoàn to
                     fromAI: true
                 });
                 showNotification("Đã lưu đề AI thành công! Mã đề: " + code, "success");
+                questionsData = [];
                 showTeacherDashboard();
             } catch (err) {
                 showNotification("Lỗi lưu: " + err.message, "error");
