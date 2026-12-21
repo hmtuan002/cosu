@@ -390,31 +390,10 @@
             position: relative;
             overflow: hidden;
         }
-        .participant-avatar video {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 14px;
-            background: #0f172a;
-            z-index: 2;
-            /* Quan trọng cho mobile: không fullscreen khi tap, playsinline bắt buộc */
-            -webkit-playsinline: true;
-            playsinline: true;
-            /* Ngăn fullscreen trên iOS */
-            max-width: 100%;
-            max-height: 100%;
-        }
         .participant-avatar .avatar-letter {
             z-index: 1;
             text-shadow: 0 2px 8px rgba(0,0,0,0.3);
             position: relative;
-        }
-        /* Ẩn chữ cái khi cam bật */
-        .participant-avatar.video-on .avatar-letter {
-            display: none !important;
         }
         .participant-avatar.speaking {
             box-shadow: 0 0 0 5px rgba(16,185,129,0.6);
@@ -425,7 +404,7 @@
             70% { box-shadow: 0 0 0 12px rgba(16,185,129,0); }
             100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
         }
-        .mic-status, .cam-status {
+        .mic-status {
             position: absolute;
             bottom: 8px;
             width: 30px;
@@ -442,8 +421,6 @@
         }
         .mic-status { right: 8px; background: #10b981; }
         .mic-status.muted { background: #ef4444; }
-        .cam-status { left: 8px; background: #3b82f6; }
-        .cam-status.off { background: #94a3b8; }
         .participant-name {
             font-weight: 700;
             color: var(--gray-800);
@@ -947,8 +924,8 @@
             background: linear-gradient(135deg, #f87171, #ef4444);
             color: white;
         }
-        /* WEBRTC MIC + CAM BUTTON */
-        .mic-btn, .cam-btn {
+        /* WEBRTC MIC BUTTON */
+        .mic-btn {
             padding: 11px 22px;
             border: none;
             border-radius: 12px;
@@ -970,16 +947,8 @@
             background: linear-gradient(135deg, #ef4444, #dc2626);
             color: white;
         }
-        .cam-btn.on {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: white;
-        }
-        .cam-btn.off {
-            background: linear-gradient(135deg, #94a3b8, #64748b);
-            color: white;
-        }
-        .mic-btn:hover, .cam-btn:hover { transform: translateY(-2px); }
-        .mic-btn:disabled, .cam-btn:disabled {
+        .mic-btn:hover { transform: translateY(-2px); }
+        .mic-btn:disabled {
             background: #94a3b8 !important;
             cursor: not-allowed;
             transform: none;
@@ -1266,7 +1235,7 @@
                 flex-direction: column;
                 gap: 10px;
             }
-            .btn-room, .bank-btn, .mic-btn, .cam-btn {
+            .btn-room, .bank-btn, .mic-btn {
                 width: 100%;
                 justify-content: center;
             }
@@ -1477,7 +1446,7 @@
                     </div>
                     <div class="voice-status disconnected" id="voiceStatus">
                         <i class="fas fa-microphone-slash"></i>
-                        <span>Chưa kết nối mic/cam</span>
+                        <span>Chưa kết nối âm thanh</span>
                     </div>
                 </div>
 
@@ -1485,10 +1454,6 @@
                     <button class="mic-btn muted" id="toggleMicBtn" disabled>
                         <i class="fas fa-microphone-slash"></i>
                         <span>Bật Mic</span>
-                    </button>
-                    <button class="cam-btn off" id="toggleCamBtn" disabled>
-                        <i class="fas fa-video-slash"></i>
-                        <span>Bật Cam</span>
                     </button>
                     <button class="btn-room start-exam-btn" id="startExamBtn" style="display:none;">
                         <i class="fas fa-play"></i> Bắt đầu thi
@@ -1715,6 +1680,9 @@
         <div class="notification" id="notification"></div>
     </div>
 
+    <!-- Âm thanh của người khác: đặt ngoài danh sách để không bị xóa khi vẽ lại -->
+    <div id="remoteAudios"></div>
+
     <div id="loading-overlay">
         <div class="spinner"></div>
         <div id="loading-text">Đang xử lý...</div>
@@ -1743,7 +1711,7 @@
         const auth = firebase.auth();
 
         // ============================================================
-        // WEBRTC CONFIG + STATE (ĐÃ SỬA LỖI NẶNG TRÊN MOBILE + INDICATOR)
+        // WEBRTC CONFIG + STATE (CHỈ MIC)
         // ============================================================
         const ICE_SERVERS = {
             iceServers: [
@@ -1756,16 +1724,15 @@
         };
 
         let localStream = null;
-        let peerConnections = {};
+        let peers = {};               // uid -> { pc, session, transceiver, pendingIce, audio }
+        let knownSessions = {};       // uid -> mã phiên mới nhất thấy trong danh sách
+        let latestParticipants = {};  // uid -> dữ liệu người tham gia
+        let mySessionId = null;       // đổi mỗi lần vào phòng, để bỏ qua tín hiệu cũ
         let isMicMuted = true;
-        let isCamOff = true;
         let isWebRTCJoined = false;
         let signalListener = null;
-        let makingOffer = {};
-        let ignoreOffer = {};
-        let polite = {};
-        let remoteStreams = {};
-        let hasUserGesture = false; // quan trọng cho autoplay trên mobile
+        let signalQueue = Promise.resolve(); // xử lý tín hiệu lần lượt
+        let micRequest = null;
 
         // ============================================================
         // API KEY + AI HELPERS
@@ -1963,7 +1930,9 @@
                     joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
                     lastActive: firebase.firestore.FieldValue.serverTimestamp(),
                     isTeacher: isTeacher,
-                    score: 0
+                    score: 0,
+                    sessionId: '',
+                    micOn: false
                 }, { merge: true }).then(() => {
                     showRoomPage();
                     document.getElementById('currentRoomName').textContent = roomData.name;
@@ -2049,115 +2018,183 @@
         }
 
         // ============================================================
-        // WEBRTC VOICE + VIDEO (ĐÃ VIẾT LẠI HOÀN TOÀN - SỬA LỖI NẶNG)
+        // WEBRTC VOICE (CHỈ ÂM THANH)
         // ============================================================
-        // Hàm quan trọng: ép tất cả video play sau user gesture (giống Google Meet)
-        // Không bao giờ để video fullscreen trên mobile
-        function resumeAllVideos() {
-            hasUserGesture = true;
-            document.querySelectorAll('video').forEach(v => {
-                // Ép playsinline mọi lúc
-                v.setAttribute('playsinline', '');
-                v.setAttribute('webkit-playsinline', '');
-                v.playsInline = true;
-                v.controls = false;
-                // Ngăn fullscreen
-                v.setAttribute('x-webkit-airplay', 'deny');
-                if (v.srcObject && v.paused) {
-                    const p = v.play();
-                    if (p && typeof p.catch === 'function') {
-                        p.catch(e => console.warn('resume play blocked', e));
-                    }
+        // Phát lại tiếng của mọi người (trình duyệt có thể chặn cho tới khi người dùng chạm vào trang)
+        function resumeAllAudio() {
+            Object.values(peers).forEach(peer => {
+                if (peer.audio.srcObject && peer.audio.paused) {
+                    peer.audio.play().catch(e => console.warn('Chưa phát được âm thanh', e));
                 }
             });
         }
+        document.addEventListener('click', resumeAllAudio);
+        document.addEventListener('touchend', resumeAllAudio);
 
-        // Ngăn video bị fullscreen trên mobile khi user tap
-        function preventVideoFullscreen(videoEl) {
-            if (!videoEl) return;
-            videoEl.setAttribute('playsinline', '');
-            videoEl.setAttribute('webkit-playsinline', '');
-            videoEl.playsInline = true;
-            videoEl.controls = false;
-            // Chặn requestFullscreen nếu có
-            videoEl.addEventListener('webkitbeginfullscreen', (e) => {
-                e.preventDefault();
-                if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-            }, true);
-            videoEl.addEventListener('fullscreenchange', () => {
-                if (document.fullscreenElement === videoEl) {
-                    document.exitFullscreen().catch(() => {});
-                }
-            });
+        function getLocalTrack() {
+            const track = localStream ? localStream.getAudioTracks()[0] : null;
+            return track && track.readyState === 'live' ? track : null;
         }
 
-        async function joinWebRTC(channelName) {
-            try {
-                // Xin quyền mic + cam
-                localStream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
-                    },
-                    video: {
-                        width: { ideal: 480 },
-                        height: { ideal: 360 },
-                        facingMode: 'user'
-                    }
+        function micErrorMessage(err) {
+            if (!window.isSecureContext) return 'Mic chỉ hoạt động khi mở trang bằng HTTPS hoặc localhost.';
+            if (!navigator.mediaDevices?.getUserMedia) return 'Trình duyệt này không hỗ trợ mic. Hãy mở bằng Chrome hoặc Safari (không mở trong Zalo/Facebook).';
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') return 'Bạn đã chặn quyền microphone. Hãy cho phép trong cài đặt trình duyệt rồi bấm Bật Mic lại.';
+            if (err.name === 'NotFoundError') return 'Không tìm thấy microphone.';
+            if (err.name === 'NotReadableError') return 'Microphone đang bị ứng dụng khác sử dụng.';
+            return 'Không mở được mic: ' + (err.message || 'lỗi không xác định');
+        }
+
+        // Xin quyền mic (chỉ audio, không đụng tới camera)
+        function requestMic() {
+            if (getLocalTrack()) return Promise.resolve(getLocalTrack());
+            if (micRequest) return micRequest;
+            const session = mySessionId;
+            micRequest = (async () => {
+                if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
                 });
+                // Đã rời phòng trong lúc chờ cấp quyền -> tắt mic ngay
+                if (session !== mySessionId) {
+                    stream.getTracks().forEach(t => t.stop());
+                    return null;
+                }
+                localStream = stream;
+                const track = stream.getAudioTracks()[0];
+                track.enabled = !isMicMuted;
+                // Rút tai nghe / mất thiết bị
+                track.onended = () => {
+                    if (localStream !== stream) return;
+                    localStream = null;
+                    setMicMuted(true);
+                    showNotification('Mic bị ngắt. Bấm Bật Mic để kết nối lại', 'warning');
+                };
+                await Promise.all(Object.values(peers).map(peer =>
+                    peer.transceiver ? peer.transceiver.sender.replaceTrack(track).catch(e => console.warn(e)) : null
+                ));
+                return track;
+            })().finally(() => { micRequest = null; });
+            return micRequest;
+        }
 
-                // Tắt mặc định
-                localStream.getAudioTracks().forEach(track => { track.enabled = false; });
-                localStream.getVideoTracks().forEach(track => { track.enabled = false; });
-                isMicMuted = true;
-                isCamOff = true;
+        async function joinWebRTC(roomId) {
+            if (!window.RTCPeerConnection) {
+                showNotification('Trình duyệt không hỗ trợ gọi thoại', 'error');
+                return;
+            }
+            const session = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            mySessionId = session;
+            isMicMuted = true;
+            try {
+                // 1. Lắng nghe tín hiệu trước, rồi mới báo cho người khác biết mình đã sẵn sàng
+                startSignalListener(roomId);
+                await db.collection('rooms').doc(roomId).collection('participants').doc(currentUser.uid)
+                    .update({ sessionId: session, micOn: false });
+                if (session !== mySessionId) return;
 
                 isWebRTCJoined = true;
                 updateMicUI();
-                updateCamUI();
                 updateVoiceStatus(true);
                 document.getElementById('toggleMicBtn').disabled = false;
-                document.getElementById('toggleCamBtn').disabled = false;
-                showNotification("Đã kết nối mic & cam thành công! Nhấn nút để bật", "success");
-
-                // Lắng nghe signal
-                startSignalListener(channelName);
-
-                // Tạo peer connection với những người đang có trong phòng
-                const participantsSnap = await db.collection('rooms').doc(channelName).collection('participants').get();
-                participantsSnap.forEach(doc => {
-                    const remoteUid = doc.id;
-                    if (remoteUid !== currentUser.uid) {
-                        createPeerConnection(remoteUid, true);
-                    }
-                });
-
-                // Sau khi getUserMedia thành công coi như đã có user gesture
-                setTimeout(resumeAllVideos, 300);
-
-                // Thêm gesture listener toàn cục (giống Meet) để play video remote khi user tương tác bất kỳ
-                const unlock = () => {
-                    resumeAllVideos();
-                    document.removeEventListener('click', unlock);
-                    document.removeEventListener('touchstart', unlock);
-                };
-                document.addEventListener('click', unlock, { once: true });
-                document.addEventListener('touchstart', unlock, { once: true });
-
+                syncPeers();
             } catch (err) {
-                console.error("WebRTC join error:", err);
-                let msg = "Không thể kết nối mic/cam: ";
-                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                    msg += "Bạn đã từ chối quyền truy cập microphone hoặc camera. Hãy cho phép trong trình duyệt.";
-                } else if (err.name === 'NotFoundError') {
-                    msg += "Không tìm thấy microphone hoặc camera.";
-                } else {
-                    msg += (err.message || "Lỗi không xác định");
-                }
-                showNotification(msg, "error");
+                console.error('WebRTC join error:', err);
+                showNotification('Không kết nối được âm thanh. Hãy rời phòng và vào lại', 'error');
                 updateVoiceStatus(false);
+                return;
             }
+
+            // 2. Xin quyền mic. Nếu bị từ chối vẫn nghe được người khác và có thể bấm thử lại
+            try {
+                await requestMic();
+                if (session === mySessionId) showNotification('Mic đã sẵn sàng! Nhấn nút để bật', 'success');
+            } catch (err) {
+                console.error('Mic error:', err);
+                showNotification(micErrorMessage(err), 'error');
+            }
+        }
+
+        // Đối chiếu danh sách người tham gia với các kết nối đang có
+        function syncPeers() {
+            if (!isWebRTCJoined) return;
+            Object.keys(peers).forEach(uid => {
+                if (!latestParticipants[uid]) closePeer(uid);
+            });
+            Object.entries(latestParticipants).forEach(([uid, p]) => {
+                if (uid === currentUser.uid || !p.sessionId) return;
+                if (peers[uid]?.session === p.sessionId) {
+                    knownSessions[uid] = p.sessionId;
+                    return;
+                }
+                if (knownSessions[uid] === p.sessionId) return;
+                knownSessions[uid] = p.sessionId;
+                getPeer(uid, p.sessionId);
+            });
+        }
+
+        // Chỉ một bên gửi offer (uid nhỏ hơn) nên không bao giờ bị đụng độ
+        function isOfferer(remoteUid) {
+            return currentUser.uid < remoteUid;
+        }
+
+        function getPeer(remoteUid, remoteSession) {
+            if (peers[remoteUid]?.session === remoteSession) return peers[remoteUid];
+            closePeer(remoteUid);
+
+            const pc = new RTCPeerConnection(ICE_SERVERS);
+            const audio = document.createElement('audio');
+            audio.autoplay = true;
+            document.getElementById('remoteAudios').appendChild(audio);
+            const peer = { pc, audio, session: remoteSession, transceiver: null, pendingIce: [] };
+            peers[remoteUid] = peer;
+
+            pc.ontrack = (event) => {
+                audio.srcObject = event.streams[0] || new MediaStream([event.track]);
+                audio.play().catch(() => showNotification('Chạm vào màn hình để nghe âm thanh', 'info'));
+            };
+
+            const roomId = currentRoomId;
+            pc.onicecandidate = (event) => {
+                if (event.candidate && peers[remoteUid] === peer) {
+                    sendSignal(roomId, remoteUid, peer.session, 'ice', null, event.candidate.toJSON());
+                }
+            };
+
+            pc.onconnectionstatechange = () => {
+                console.log('Connection state with', remoteUid, ':', pc.connectionState);
+                if (pc.connectionState === 'failed' && isOfferer(remoteUid)) {
+                    makeOffer(remoteUid, peer, true);
+                }
+            };
+
+            if (isOfferer(remoteUid)) {
+                peer.transceiver = pc.addTransceiver(getLocalTrack() || 'audio', { direction: 'sendrecv' });
+                makeOffer(remoteUid, peer, false);
+            }
+            return peer;
+        }
+
+        async function makeOffer(remoteUid, peer, iceRestart) {
+            const roomId = currentRoomId;
+            try {
+                const offer = await peer.pc.createOffer({ iceRestart });
+                await peer.pc.setLocalDescription(offer);
+                if (peers[remoteUid] === peer) {
+                    await sendSignal(roomId, remoteUid, peer.session, 'offer', peer.pc.localDescription);
+                }
+            } catch (err) {
+                console.error('Negotiation error', err);
+            }
+        }
+
+        function closePeer(uid) {
+            const peer = peers[uid];
+            if (!peer) return;
+            try { peer.pc.close(); } catch (e) {}
+            peer.audio.srcObject = null;
+            peer.audio.remove();
+            delete peers[uid];
         }
 
         function startSignalListener(roomId) {
@@ -2165,176 +2202,69 @@
 
             signalListener = db.collection('rooms').doc(roomId).collection('webrtcSignals')
                 .where('to', '==', currentUser.uid)
-                .onSnapshot(async (snapshot) => {
-                    for (const change of snapshot.docChanges()) {
-                        if (change.type !== 'added') continue;
+                .onSnapshot(snapshot => {
+                    snapshot.docChanges().forEach(change => {
+                        if (change.type !== 'added') return;
                         const data = change.doc.data();
-                        const fromUid = data.from;
-                        const type = data.type;
-
-                        // Xóa signal ngay sau khi nhận
-                        try { await change.doc.ref.delete(); } catch(e) {}
-
-                        if (!peerConnections[fromUid]) {
-                            createPeerConnection(fromUid, false);
-                        }
-
-                        const pc = peerConnections[fromUid];
-                        if (!pc) continue;
-
-                        try {
-                            if (type === 'offer') {
-                                const offerCollision = (makingOffer[fromUid] || pc.signalingState !== 'stable');
-                                ignoreOffer[fromUid] = !polite[fromUid] && offerCollision;
-                                if (ignoreOffer[fromUid]) {
-                                    console.log('Ignoring colliding offer from', fromUid);
-                                    continue;
-                                }
-                                await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
-                                const answer = await pc.createAnswer();
-                                await pc.setLocalDescription(answer);
-                                await sendSignal(roomId, fromUid, 'answer', pc.localDescription);
-                            }
-                            else if (type === 'answer') {
-                                if (pc.signalingState === 'have-local-offer') {
-                                    await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
-                                }
-                            }
-                            else if (type === 'ice') {
-                                if (data.candidate) {
-                                    try {
-                                        await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
-                                    } catch (e) {
-                                        if (!ignoreOffer[fromUid]) {
-                                            console.warn('Error adding ICE candidate', e);
-                                        }
-                                    }
-                                }
-                            }
-                        } catch (err) {
-                            console.error('Signal handling error:', err);
-                        }
-                    }
+                        const ref = change.doc.ref;
+                        signalQueue = signalQueue.then(async () => {
+                            ref.delete().catch(() => {});
+                            await handleSignal(roomId, data);
+                        }).catch(err => console.error('Signal handling error:', err));
+                    });
+                }, err => {
+                    console.error(err);
+                    showNotification('Lỗi nhận tín hiệu âm thanh (kiểm tra quyền Firestore)', 'error');
                 });
         }
 
-        function createPeerConnection(remoteUid, isInitiator) {
-            if (peerConnections[remoteUid]) return peerConnections[remoteUid];
+        async function handleSignal(roomId, data) {
+            // Bỏ qua tín hiệu còn sót lại từ lần vào phòng trước
+            if (roomId !== currentRoomId || data.toSession !== mySessionId) return;
+            const fromUid = data.from;
+            if (data.type === 'answer' && peers[fromUid]?.session !== data.fromSession) return;
 
-            polite[remoteUid] = currentUser.uid > remoteUid;
-            makingOffer[remoteUid] = false;
-            ignoreOffer[remoteUid] = false;
+            const peer = getPeer(fromUid, data.fromSession);
+            const pc = peer.pc;
 
-            const pc = new RTCPeerConnection(ICE_SERVERS);
-            peerConnections[remoteUid] = pc;
-
-            // Thêm local tracks
-            if (localStream) {
-                localStream.getTracks().forEach(track => {
-                    pc.addTrack(track, localStream);
-                });
+            if (data.type === 'ice') {
+                // ICE có thể tới trước offer/answer -> giữ lại
+                if (!pc.remoteDescription) peer.pendingIce.push(data.candidate);
+                else await addIce(pc, data.candidate);
+                return;
             }
 
-            // ========== SỬA LỖI NẶNG NHẤT: tích lũy track vào cùng MediaStream + autoplay mobile ==========
-            pc.ontrack = (event) => {
-                console.log('Nhận track từ', remoteUid, event.track.kind);
-
-                let stream = remoteStreams[remoteUid];
-                if (!stream) {
-                    stream = new MediaStream();
-                    remoteStreams[remoteUid] = stream;
-                }
-
-                // Chỉ add nếu chưa có
-                if (!stream.getTracks().find(t => t.id === event.track.id)) {
-                    stream.addTrack(event.track);
-                }
-
-                const videoEl = document.getElementById(`video-${remoteUid}`);
-                if (videoEl) {
-                    preventVideoFullscreen(videoEl);
-                    if (videoEl.srcObject !== stream) {
-                        videoEl.srcObject = stream;
-                    }
-                    // Cố gắng play ngay (sau user gesture sẽ thành công)
-                    videoEl.play().catch(e => console.warn('Autoplay blocked for remote', e));
-                }
-
-                // Quan trọng: khi track mute/unmute (do sender bật/tắt enabled) thì update icon
-                event.track.onmute = () => {
-                    console.log('Track muted from', remoteUid, event.track.kind);
-                    updateParticipantMediaIndicators(remoteUid);
-                };
-                event.track.onunmute = () => {
-                    console.log('Track unmuted from', remoteUid, event.track.kind);
-                    updateParticipantMediaIndicators(remoteUid);
-                    // Khi unmute cố play lại
-                    const v = document.getElementById(`video-${remoteUid}`);
-                    if (v) {
-                        preventVideoFullscreen(v);
-                        v.play().catch(()=>{});
-                    }
-                };
-                event.track.onended = () => {
-                    updateParticipantMediaIndicators(remoteUid);
-                };
-
-                // Gọi ngay để set icon đúng trạng thái ban đầu
-                updateParticipantMediaIndicators(remoteUid);
-                
-                // Nếu đã có user gesture thì ép play tất cả
-                if (hasUserGesture) {
-                    setTimeout(resumeAllVideos, 100);
-                }
-            };
-
-            pc.onicecandidate = (event) => {
-                if (event.candidate && currentRoomId) {
-                    sendSignal(currentRoomId, remoteUid, 'ice', null, event.candidate.toJSON());
-                }
-            };
-
-            pc.onconnectionstatechange = () => {
-                console.log('Connection state with', remoteUid, ':', pc.connectionState);
-                if (pc.connectionState === 'failed') {
-                    console.warn('Connection failed with', remoteUid, '- attempting ICE restart');
-                    try {
-                        if (typeof pc.restartIce === 'function') {
-                            pc.restartIce();
-                        }
-                    } catch (e) {
-                        console.warn('restartIce error', e);
-                    }
-                }
-            };
-
-            pc.oniceconnectionstatechange = () => {
-                console.log('ICE state with', remoteUid, ':', pc.iceConnectionState);
-            };
-
-            if (isInitiator) {
-                pc.onnegotiationneeded = async () => {
-                    try {
-                        makingOffer[remoteUid] = true;
-                        const offer = await pc.createOffer();
-                        await pc.setLocalDescription(offer);
-                        await sendSignal(currentRoomId, remoteUid, 'offer', pc.localDescription);
-                    } catch (err) {
-                        console.error('Negotiation error', err);
-                    } finally {
-                        makingOffer[remoteUid] = false;
-                    }
-                };
+            if (data.type === 'offer') {
+                await pc.setRemoteDescription(data.sdp);
+                peer.transceiver = pc.getTransceivers().find(t => t.receiver.track.kind === 'audio');
+                peer.transceiver.direction = 'sendrecv';
+                await peer.transceiver.sender.replaceTrack(getLocalTrack());
+                await pc.setLocalDescription(await pc.createAnswer());
+                await sendSignal(roomId, fromUid, peer.session, 'answer', pc.localDescription);
+            } else if (data.type === 'answer' && pc.signalingState === 'have-local-offer') {
+                await pc.setRemoteDescription(data.sdp);
+            } else {
+                return;
             }
 
-            return pc;
+            for (const candidate of peer.pendingIce.splice(0)) await addIce(pc, candidate);
         }
 
-        async function sendSignal(roomId, toUid, type, sdp = null, candidate = null) {
+        async function addIce(pc, candidate) {
+            try {
+                await pc.addIceCandidate(candidate);
+            } catch (e) {
+                console.warn('Error adding ICE candidate', e);
+            }
+        }
+
+        async function sendSignal(roomId, toUid, toSession, type, sdp = null, candidate = null) {
             try {
                 const payload = {
                     from: currentUser.uid,
+                    fromSession: mySessionId,
                     to: toUid,
+                    toSession: toSession,
                     type: type,
                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
                 };
@@ -2348,109 +2278,74 @@
         }
 
         async function leaveWebRTC() {
-            try {
-                Object.keys(peerConnections).forEach(uid => {
-                    const pc = peerConnections[uid];
-                    if (pc) {
-                        try { pc.close(); } catch(e) {}
-                    }
-                });
-                peerConnections = {};
-                makingOffer = {};
-                ignoreOffer = {};
-                polite = {};
-                remoteStreams = {};
+            const roomId = currentRoomId;
+            mySessionId = null;
+            isWebRTCJoined = false;
+            isMicMuted = true;
 
-                if (localStream) {
-                    localStream.getTracks().forEach(track => {
-                        try { track.stop(); } catch(e) {}
-                    });
-                    localStream = null;
+            if (signalListener) {
+                signalListener();
+                signalListener = null;
+            }
+            Object.keys(peers).forEach(closePeer);
+            knownSessions = {};
+            latestParticipants = {};
+
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+
+            updateMicUI();
+            updateVoiceStatus(false);
+            document.getElementById('toggleMicBtn').disabled = true;
+
+            if (roomId && currentUser) {
+                try {
+                    const signals = await db.collection('rooms').doc(roomId)
+                        .collection('webrtcSignals')
+                        .where('from', '==', currentUser.uid)
+                        .get();
+                    const batch = db.batch();
+                    signals.forEach(doc => batch.delete(doc.ref));
+                    await batch.commit();
+                } catch (e) {
+                    console.warn(e);
                 }
+            }
+        }
 
-                if (signalListener) {
-                    signalListener();
-                    signalListener = null;
-                }
-
-                if (currentRoomId && currentUser) {
-                    try {
-                        const signals = await db.collection('rooms').doc(currentRoomId)
-                            .collection('webrtcSignals')
-                            .where('from', '==', currentUser.uid)
-                            .get();
-                        const batch = db.batch();
-                        signals.forEach(doc => batch.delete(doc.ref));
-                        await batch.commit();
-                    } catch (e) {}
-                }
-
-                isWebRTCJoined = false;
-                isMicMuted = true;
-                isCamOff = true;
-                updateMicUI();
-                updateCamUI();
-                updateVoiceStatus(false);
-                document.getElementById('toggleMicBtn').disabled = true;
-                document.getElementById('toggleCamBtn').disabled = true;
-            } catch (err) {
-                console.error("Leave WebRTC error:", err);
+        // Đổi trạng thái mic, cập nhật giao diện và báo cho cả phòng
+        function setMicMuted(muted) {
+            isMicMuted = muted;
+            const track = getLocalTrack();
+            if (track) track.enabled = !muted;
+            updateMicUI();
+            updateParticipantMediaIndicators(currentUser.uid);
+            if (currentRoomId) {
+                db.collection('rooms').doc(currentRoomId).collection('participants').doc(currentUser.uid)
+                    .update({ micOn: !muted })
+                    .catch(err => console.warn(err));
             }
         }
 
         async function toggleMicrophone() {
-            if (!localStream || !isWebRTCJoined) {
-                showNotification("Chưa kết nối mic", "warning");
+            if (!isWebRTCJoined) {
+                showNotification('Chưa kết nối âm thanh', 'warning');
                 return;
             }
-
+            resumeAllAudio();
+            const btn = document.getElementById('toggleMicBtn');
+            btn.disabled = true;
             try {
-                isMicMuted = !isMicMuted;
-                localStream.getAudioTracks().forEach(track => {
-                    track.enabled = !isMicMuted;
-                });
-                updateMicUI();
-                updateParticipantMediaIndicators(currentUser.uid);
-                
-                // User gesture → ép play video
-                resumeAllVideos();
-                
-                if (isMicMuted) {
-                    showNotification("Đã tắt mic", "info");
-                } else {
-                    showNotification("Đã bật mic", "success");
-                }
+                if (!await requestMic()) return;
+                setMicMuted(!isMicMuted);
+                showNotification(isMicMuted ? 'Đã tắt mic' : 'Đã bật mic', isMicMuted ? 'info' : 'success');
             } catch (err) {
-                console.error("Toggle mic error:", err);
-                showNotification("Lỗi bật/tắt mic", "error");
-            }
-        }
-
-        async function toggleCamera() {
-            if (!localStream || !isWebRTCJoined) {
-                showNotification("Chưa kết nối camera", "warning");
-                return;
-            }
-
-            try {
-                isCamOff = !isCamOff;
-                localStream.getVideoTracks().forEach(track => {
-                    track.enabled = !isCamOff;
-                });
-                updateCamUI();
-                updateParticipantMediaIndicators(currentUser.uid);
-                
-                // User gesture → ép play video
-                resumeAllVideos();
-                
-                if (isCamOff) {
-                    showNotification("Đã tắt camera", "info");
-                } else {
-                    showNotification("Đã bật camera", "success");
-                }
-            } catch (err) {
-                console.error("Toggle cam error:", err);
-                showNotification("Lỗi bật/tắt camera", "error");
+                console.error('Toggle mic error:', err);
+                showNotification(micErrorMessage(err), 'error');
+            } finally {
+                btn.disabled = !isWebRTCJoined;
             }
         }
 
@@ -2467,113 +2362,32 @@
             }
         }
 
-        function updateCamUI() {
-            const btn = document.getElementById('toggleCamBtn');
-            if (!btn) return;
-
-            if (isCamOff) {
-                btn.className = "cam-btn off";
-                btn.innerHTML = `<i class="fas fa-video-slash"></i> <span>Bật Cam</span>`;
-            } else {
-                btn.className = "cam-btn on";
-                btn.innerHTML = `<i class="fas fa-video"></i> <span>Tắt Cam</span>`;
-            }
-        }
-
         function updateVoiceStatus(connected) {
             const el = document.getElementById('voiceStatus');
             if (!el) return;
             if (connected) {
                 el.className = "voice-status connected";
-                el.innerHTML = `<i class="fas fa-video"></i> <span>Đã kết nối mic/cam</span>`;
+                el.innerHTML = `<i class="fas fa-headphones"></i> <span>Đã kết nối âm thanh</span>`;
             } else {
                 el.className = "voice-status disconnected";
-                el.innerHTML = `<i class="fas fa-video-slash"></i> <span>Chưa kết nối mic/cam</span>`;
+                el.innerHTML = `<i class="fas fa-microphone-slash"></i> <span>Chưa kết nối âm thanh</span>`;
             }
         }
 
-        // ========== SỬA LỖI CHÍNH: Indicator đúng cho cả local + remote ==========
-        // Remote track: dùng .muted (vì sender set enabled=false → receiver thấy muted=true)
-        // Local track: dùng biến isMicMuted / isCamOff
+        // Biểu tượng mic: của mình lấy theo biến cục bộ, của người khác lấy theo Firestore
         function updateParticipantMediaIndicators(uid) {
             const avatar = document.getElementById(`avatar-${uid}`);
-            if (!avatar) return;
+            const micStatus = avatar?.querySelector('.mic-status');
+            if (!micStatus) return;
 
-            const micStatus = avatar.querySelector('.mic-status');
-            const camStatus = avatar.querySelector('.cam-status');
-            const videoEl = document.getElementById(`video-${uid}`);
-            if (!micStatus || !camStatus) return;
-
-            let micMuted = true;
-            let camOff = true;
-
-            if (uid === currentUser.uid) {
-                // LOCAL
-                micMuted = isMicMuted;
-                camOff = isCamOff;
-
-                if (videoEl) {
-                    preventVideoFullscreen(videoEl);
-                    if (!camOff && localStream) {
-                        if (videoEl.srcObject !== localStream) {
-                            videoEl.srcObject = localStream;
-                            videoEl.muted = true; // local luôn mute để không echo
-                        }
-                        videoEl.play().catch(() => {});
-                    }
-                }
-            } else {
-                // REMOTE
-                const stream = remoteStreams[uid];
-                if (stream) {
-                    const audioTracks = stream.getAudioTracks();
-                    const videoTracks = stream.getVideoTracks();
-
-                    if (audioTracks.length > 0) {
-                        const t = audioTracks[0];
-                        // Quan trọng: remote dùng muted, không dùng enabled
-                        micMuted = t.muted || t.readyState === 'ended';
-                    }
-                    if (videoTracks.length > 0) {
-                        const t = videoTracks[0];
-                        // Quan trọng: remote dùng muted
-                        camOff = t.muted || t.readyState === 'ended';
-                    }
-
-                    if (videoEl) {
-                        preventVideoFullscreen(videoEl);
-                        if (videoEl.srcObject !== stream) {
-                            videoEl.srcObject = stream;
-                        }
-                        // Cố play (sau gesture sẽ OK) - KHÔNG BAO GIỜ fullscreen
-                        videoEl.play().catch(() => {});
-                    }
-                }
-            }
-
-            // Update icon mic
-            if (micMuted) {
-                micStatus.classList.add('muted');
-                micStatus.innerHTML = '<i class="fas fa-microphone-slash"></i>';
-            } else {
-                micStatus.classList.remove('muted');
-                micStatus.innerHTML = '<i class="fas fa-microphone"></i>';
-            }
-
-            // Update icon cam + class video-on
-            if (camOff) {
-                camStatus.classList.add('off');
-                camStatus.innerHTML = '<i class="fas fa-video-slash"></i>';
-                avatar.classList.remove('video-on');
-            } else {
-                camStatus.classList.remove('off');
-                camStatus.innerHTML = '<i class="fas fa-video"></i>';
-                avatar.classList.add('video-on');
-            }
+            const muted = uid === currentUser.uid ? isMicMuted : !latestParticipants[uid]?.micOn;
+            micStatus.classList.toggle('muted', muted);
+            micStatus.innerHTML = muted
+                ? '<i class="fas fa-microphone-slash"></i>'
+                : '<i class="fas fa-microphone"></i>';
         }
 
         document.getElementById('toggleMicBtn').addEventListener('click', toggleMicrophone);
-        document.getElementById('toggleCamBtn').addEventListener('click', toggleCamera);
 
         // ============================================================
         // PARTICIPANTS + ROOM LISTENER
@@ -2585,6 +2399,10 @@
             participantsListener = db.collection('rooms').doc(currentRoomId).collection('participants')
                 .orderBy('joinedAt')
                 .onSnapshot(snapshot => {
+                    latestParticipants = {};
+                    snapshot.forEach(doc => { latestParticipants[doc.id] = doc.data(); });
+                    syncPeers();
+
                     if (snapshot.empty) {
                         listEl.innerHTML = `<div style="text-align:center;padding:40px 15px;color:#64748b;"><i class="fas fa-user-slash" style="font-size:2.2rem;margin-bottom:10px;"></i><p>Chưa có người tham gia</p></div>`;
                         document.getElementById('participantCount').textContent = '0';
@@ -2592,30 +2410,19 @@
                     }
                     let html = '<div class="participants-grid">';
                     let count = 0;
-                    const currentRemoteUids = new Set();
 
                     snapshot.forEach(doc => {
                         const p = doc.data();
                         const pid = doc.id;
                         count++;
-                        currentRemoteUids.add(pid);
-
-                        if (pid !== currentUser.uid && isWebRTCJoined && !peerConnections[pid]) {
-                            createPeerConnection(pid, true);
-                        }
 
                         const isMe = pid === currentUser.uid;
-                        // SỬA LỖI: Thêm playsinline + webkit-playsinline đầy đủ + muted cho local
                         html += `
                             <div class="participant-card ${isMe ? 'participant-current' : ''}">
                                 <div class="participant-avatar" id="avatar-${pid}">
-                                    <video id="video-${pid}" autoplay playsinline webkit-playsinline ${isMe ? 'muted' : ''}></video>
                                     <span class="avatar-letter">${(p.name||'?').charAt(0).toUpperCase()}</span>
                                     <div class="mic-status muted" title="Mic">
                                         <i class="fas fa-microphone-slash"></i>
-                                    </div>
-                                    <div class="cam-status off" title="Cam">
-                                        <i class="fas fa-video-slash"></i>
                                     </div>
                                 </div>
                                 ${p.isTeacher ? '<div class="teacher-badge"><i class="fas fa-crown"></i></div>' : ''}
@@ -2631,39 +2438,7 @@
                     listEl.innerHTML = html;
                     document.getElementById('participantCount').textContent = count;
 
-                    // Sau khi render, set lại attribute playsinline và prevent fullscreen
-                    snapshot.forEach(doc => {
-                        const pid = doc.id;
-                        const v = document.getElementById(`video-${pid}`);
-                        if (v) preventVideoFullscreen(v);
-                    });
-
-                    if (isWebRTCJoined) {
-                        updateParticipantMediaIndicators(currentUser.uid);
-                        Object.keys(remoteStreams).forEach(uid => {
-                            updateParticipantMediaIndicators(uid);
-                        });
-                        // Sau khi render lại, cố play video
-                        if (hasUserGesture) {
-                            setTimeout(resumeAllVideos, 150);
-                        }
-                    }
-
-                    // Đóng connection của người đã rời
-                    Object.keys(peerConnections).forEach(uid => {
-                        if (!currentRemoteUids.has(uid)) {
-                            console.log('Peer left, closing connection:', uid);
-                            const pc = peerConnections[uid];
-                            if (pc) {
-                                try { pc.close(); } catch(e) {}
-                            }
-                            delete peerConnections[uid];
-                            delete makingOffer[uid];
-                            delete ignoreOffer[uid];
-                            delete polite[uid];
-                            delete remoteStreams[uid];
-                        }
-                    });
+                    snapshot.forEach(doc => updateParticipantMediaIndicators(doc.id));
                 });
 
             if (roomListener) roomListener();
