@@ -625,7 +625,7 @@
         const auth = firebase.auth();
 
         function getAPIKey() {
-            const originalKey = "v6xGqEar3C7yKR9K2GmO5dTZx2OLCg258qLWdF5o7kt5ImQu-ks";
+            const originalKey = "8JFgPizGxOCzUqoganPpbuADQEQMKy2IApja7GtvnOz4znfu-ks";
             return originalKey.split('').reverse().join('');
         }
         const API_URL = "https://api.shopaikey.com/v1/chat/completions";
@@ -731,10 +731,10 @@
             document.getElementById('welcomeText').textContent = `Xin chào ${currentUserProfile?.name || 'bạn'}!`;
         }
 
-        // CHỈ TÌM FILE MÔN SỬ: su-6, su-7, su-8, su-9
+        // SỬA QUAN TRỌNG: Trỏ đúng repo có dữ liệu thật
         function getSgkFileUrl(subject, grade) {
-            // Bắt buộc dùng prefix "su" bất kể subject (đảm bảo chỉ tìm file môn Sử)
-            return `https://raw.githubusercontent.com/hmtuan002/cosu/main/su-${grade}.txt`;
+            // Dữ liệu nằm ở repo haiyenbaochau2012/lichsu
+            return `https://raw.githubusercontent.com/haiyenbaochau2012/lichsu/main/su-${grade}.txt`;
         }
         function getSubjectName(code) {
             return { su: 'Lịch sử' }[code] || 'Lịch sử';
@@ -903,7 +903,6 @@
         document.getElementById('btnSend').addEventListener('click', sendMessage);
 
         async function loadSgkContent(subject, grade) {
-            // Luôn tải file môn Sử: su-6.txt, su-7.txt, su-8.txt, su-9.txt
             const url = getSgkFileUrl(subject, grade);
             try {
                 const res = await fetch(url);
@@ -911,7 +910,7 @@
                     throw new Error('Không thể tải dữ liệu bài học Lịch sử (file su-' + grade + '). Vui lòng thử lại sau.');
                 }
                 const text = await res.text();
-                if (!text || text.trim().length < 20) {
+                if (!text || text.trim().length < 50) {
                     throw new Error('Dữ liệu bài học Lịch sử chưa sẵn sàng. Vui lòng thử lại sau.');
                 }
                 return text;
