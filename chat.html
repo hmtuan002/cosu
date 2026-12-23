@@ -501,7 +501,7 @@
     <div class="bg-orb orb-3"></div>
 
     <div id="app">
-        <a href="https://hmtuan002.github.io/cosu/main" class="home-button">
+        <a href="https://haiyenbaochau2012.github.io/cosu/main" class="home-button">
             <i class="fas fa-home"></i> Trang chính
         </a>
 
@@ -517,7 +517,7 @@
                     <i class="fas fa-lock"></i>
                     <h2>Bạn cần đăng nhập</h2>
                     <p>Vui lòng đăng nhập tại <strong>Trang chính</strong> trước khi sử dụng tính năng Tóm tắt bài học. Tài khoản dùng chung toàn hệ thống LOHA.</p>
-                    <a href="https://hmtuan002.github.io/cosu/main" class="btn" style="text-decoration:none;">
+                    <a href="https://haiyenbaochau2012.github.io/cosu/main" class="btn" style="text-decoration:none;">
                         <i class="fas fa-home"></i> Về trang chính để đăng nhập
                     </a>
                 </div>
@@ -960,17 +960,17 @@
         async function callAIForSummary(userRequest, subject, grade, sgkContent) {
             const API_KEY = getAPIKey();
             let contentForAI = sgkContent;
-            if (contentForAI.length > 14000) {
-                contentForAI = contentForAI.substring(0, 14000) + '\n\n[... nội dung bị cắt bớt do quá dài ...]';
+            if (contentForAI.length > 100000) {
+                contentForAI = contentForAI.substring(0, 100000) + '\n\n[... nội dung bị cắt bớt do quá dài ...]';
             }
 
             const systemPrompt = `Bạn là giáo viên THCS giỏi, chuyên tóm tắt kiến thức trọng tâm sách giáo khoa Lịch sử (Kết nối tri thức) cho học sinh.
 QUY TẮC BẮT BUỘC KHI TRẢ LỜI:
-1. Dựa HOÀN TOÀN vào nội dung kiến thức được cung cấp bên dưới.
+1. Lấy nội dung được cung cấp bên dưới làm khung chính. Đó chỉ là bản tóm tắt ngắn nên chưa đầy đủ: hãy bổ sung kiến thức lịch sử chính xác, liên quan mà bạn biết (bối cảnh, nguyên nhân, diễn biến, nhân vật, mốc thời gian, kết quả, ý nghĩa, liên hệ) để câu trả lời dài và đầy đủ, phù hợp học sinh THCS.
 2. Tóm tắt kiến thức trọng tâm của bài Lịch sử mà người dùng yêu cầu.
 3. Trình bày rõ ràng, dễ hiểu, có cấu trúc.
-4. Nếu không tìm thấy bài tương ứng, hãy nói rõ: Hiện tại mình chưa có đủ dữ liệu về bài này. Bạn có thể hỏi bài khác hoặc kiểm tra lại tên bài không?
-5. Không bịa thêm kiến thức ngoài nội dung được cung cấp.
+4. Nếu nội dung cung cấp không có bài được hỏi, vẫn trả lời bằng kiến thức của bạn và nhắc ngắn gọn học sinh đối chiếu với sách giáo khoa.
+5. Tuyệt đối không bịa. Chi tiết hay số liệu nào bạn không chắc thì bỏ qua hoặc nói rõ là chưa chắc.
 6. Không đề cập đến nguồn dữ liệu, file hay bất kỳ thông tin kỹ thuật nào.
 7. Trả lời bằng tiếng Việt tự nhiên như một giáo viên đang giảng bài.
 QUAN TRỌNG NHẤT - CẤM SỬ DỤNG KÍ TỰ ĐẶC BIỆT:
@@ -1003,7 +1003,7 @@ ${contentForAI}
 """
 YÊU CẦU CỦA NGƯỜI DÙNG:
 ${userRequest}
-Hãy tóm tắt kiến thức trọng tâm theo yêu cầu trên. Nhớ tuyệt đối không dùng kí tự * # ** __ \` hoặc bất kỳ định dạng markdown nào.`;
+Hãy trình bày đầy đủ, chi tiết theo yêu cầu trên: dựa vào nội dung đã cho và mở rộng thêm bằng kiến thức chính xác bạn biết. Nhớ tuyệt đối không dùng kí tự * # ** __ \` hoặc bất kỳ định dạng markdown nào.`;
 
             const response = await fetch(API_URL, {
                 method: 'POST',
@@ -1017,7 +1017,7 @@ Hãy tóm tắt kiến thức trọng tâm theo yêu cầu trên. Nhớ tuyệt 
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: userPrompt }
                     ],
-                    max_tokens: 2000,
+                    max_tokens: 4000,
                     temperature: 0.3
                 })
             });
